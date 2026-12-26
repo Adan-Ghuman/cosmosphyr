@@ -89,6 +89,13 @@ export function startJourney() {
   };
 }
 
+/** Where each stage begins, as a fraction of the whole scroll. */
+export function stageStarts() {
+  measure();
+  const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  return bounds.map(({ top }) => Math.min(1, top / max));
+}
+
 export function onFrame(listener: Listener) {
   listeners.add(listener);
   return () => {

@@ -28,7 +28,7 @@ const BEATS: Beat[] = [
   /* The opening shows the dust that everything is made from. */
   { text: origin, time: [3.545, 3.645, 3.755, 3.84], at: "36%" },
   /* The finished planet drops away beneath you. */
-  { text: yours, time: [4.755, 4.82, 4.885, 4.94], at: "30%" },
+  { text: yours, time: [4.74, 4.8, 4.88, 4.94], at: "30%" },
 ];
 
 /** Short lines that carry the story while one section turns into the next. */
