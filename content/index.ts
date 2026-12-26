@@ -1,25 +1,6 @@
-import { capabilities } from "./capabilities";
-import { navCopy } from "./nav";
-import { processSteps } from "./process";
-import { projects } from "./projects";
-import { siteCopy } from "./site";
-
-export type {
-  Capability,
-  CapabilityIcon,
-  ProcessStep,
-  Project,
-  ProjectTypeOption,
-  SiteCopy,
-} from "./types";
-
-export type { NavCopy, NavLink } from "./nav";
-
-export {
-  capabilities,
-  navCopy,
-  processSteps,
-  projects,
-  siteCopy,
-};
+export { capabilities } from "./capabilities";
+export { processSteps } from "./process";
+export { projects } from "./projects";
+export { siteCopy } from "./site";
 export { projectTypeOptions } from "./types";
+export type { Capability, ProcessStep, Project, ProjectTypeOption, SiteCopy } from "./types";

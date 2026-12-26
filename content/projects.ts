@@ -4,6 +4,7 @@ export const projects: Project[] = [
   // 1. Live Web & AI Production Systems
   {
     id: "echomind",
+    summary: "An assistant that answers from your own documents and cites them.",
     title: "EchoMind",
     domain: "AI & Intelligent Systems",
     status: "live",
@@ -25,10 +26,11 @@ export const projects: Project[] = [
     ],
     isNDA: false,
     demoUrl: "https://echo-mind-wheat.vercel.app/",
-    image: "/projects/echomind-preview.png",
+    image: "/projects/echomind-preview.webp",
   },
   {
     id: "forgekit",
+    summary: "A 3D studio where teams design their own jerseys and caps.",
     title: "ForgeKit",
     domain: "Web & Mobile",
     client: "Technosoft",
@@ -59,10 +61,11 @@ export const projects: Project[] = [
     ],
     isNDA: false,
     demoUrl: "https://forge-kit-nine.vercel.app/",
-    image: "/projects/forgekit-preview.png",
+    image: "/projects/forgekit-preview.webp",
   },
   {
     id: "dreamspace",
+    summary: "Furniture shown in your own room through AR, with one console to run the shop.",
     title: "DreamSpace",
     domain: "Web & Mobile",
     status: "live",
@@ -84,12 +87,13 @@ export const projects: Project[] = [
     ],
     isNDA: false,
     demoUrl: "https://dream-space-admin-panel-peb3.vercel.app/",
-    image: "/projects/dreamspace-preview.png",
+    image: "/projects/dreamspace-preview.webp",
   },
 
   // 2. Data & Analytics Flagships (Featured BI & Data Engineering Suite)
   {
     id: "loan-default-risk",
+    summary: "Which borrowers default, and why, in one Power BI report.",
     title: "Loan Default Risk Analysis",
     domain: "Data & Analytics",
     status: "live",
@@ -113,7 +117,7 @@ export const projects: Project[] = [
       "Utilized Excel pivot tables for financial model reconciliation and rapid audit validation",
     ],
     isNDA: false,
-    image: "/projects/loan-default-risk-analysis-preview.png",
+    image: "/projects/loan-default-risk-analysis-preview.webp",
     gallery: [
       "/projects/dashboards/loan-default-risk/sheet-1.jpg",
       "/projects/dashboards/loan-default-risk/sheet-2.jpg",
@@ -125,6 +129,7 @@ export const projects: Project[] = [
   },
   {
     id: "cyclic-bike-share",
+    summary: "How casual riders and members use a city's bikes differently.",
     title: "Cyclistic Bike-Share Analytics",
     domain: "Data & Analytics",
     status: "live",
@@ -148,7 +153,7 @@ export const projects: Project[] = [
       "Designed an interactive multi-sheet Power BI dashboard showcasing ride distribution by user tier, weekday trends, and rideable type telemetry",
     ],
     isNDA: false,
-    image: "/projects/cyclic-bike-share-analytics-preview.png",
+    image: "/projects/cyclic-bike-share-analytics-preview.webp",
     gallery: [
       "/projects/dashboards/cyclic-bike-share/sheet-1.jpg",
       "/projects/dashboards/cyclic-bike-share/sheet-2.jpg",
@@ -160,6 +165,7 @@ export const projects: Project[] = [
   },
   {
     id: "world-bank-gdp",
+    summary: "Decades of world GDP, explorable by country and region.",
     title: "World Bank Global GDP Analytics",
     domain: "Data & Analytics",
     status: "live",
@@ -183,7 +189,7 @@ export const projects: Project[] = [
       "Implemented dynamic cross-filtering, interactive regional slicers, and KPI cards to deliver comprehensive analytical storytelling",
     ],
     isNDA: false,
-    image: "/projects/world-bank-gdp-preview.png",
+    image: "/projects/world-bank-gdp-preview.webp",
     gallery: [
       "/projects/dashboards/world-bank-gdp/sheet-1.jpg",
       "/projects/dashboards/world-bank-gdp/sheet-2.jpg",
@@ -195,6 +201,7 @@ export const projects: Project[] = [
   },
   {
     id: "aura-arq",
+    summary: "A storefront that sells in several currencies and languages.",
     title: "Aura & Arq",
     domain: "Web & Mobile",
     status: "live",
@@ -218,10 +225,11 @@ export const projects: Project[] = [
     ],
     isNDA: false,
     demoUrl: "https://shophub-orpin.vercel.app/",
-    image: "/projects/aura-arq-preview.png",
+    image: "/projects/aura-arq-preview.webp",
   },
   {
     id: "pingly",
+    summary: "Team chat designed to keep working when the connection doesn't.",
     title: "Pingly Messenger",
     domain: "Software Engineering",
     status: "live",
@@ -245,7 +253,7 @@ export const projects: Project[] = [
     ],
     isNDA: false,
     demoUrl: "https://pingly-d3dss.sevalla.app/",
-    image: "/projects/pingly-preview.png",
+    image: "/projects/pingly-preview.webp",
   },
 
   // 4. Confidential & Compliance NDA Projects (Sanitized Enterprise Delivery) - Pending case studies/materials

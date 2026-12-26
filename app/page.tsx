@@ -1,26 +1,24 @@
-import { BrandStory } from "@/features/brand-story";
-import { Capabilities } from "@/features/capabilities";
-import { FinalCta } from "@/features/final-cta";
-import { Footer } from "@/features/footer";
-import { Horizon } from "@/features/horizon";
-import { Ignition } from "@/features/ignition";
-import { SiteNav } from "@/features/navigation";
-import { Process } from "@/features/process";
-import { SelectedWork } from "@/features/selected-work";
+import { Navigation } from "@/features/navigation/Navigation";
+import { Hero } from "@/features/sections/Hero";
+import { Landing } from "@/features/sections/Landing";
+import { Name } from "@/features/sections/Name";
+import { Process } from "@/features/sections/Process";
+import { Services } from "@/features/sections/Services";
+import { Work } from "@/features/sections/Work";
+import { VoyageCanvas } from "@/features/voyage/VoyageCanvas";
 
 export default function Home() {
   return (
     <>
-      <SiteNav />
+      <VoyageCanvas />
+      <Navigation />
       <main>
-        <Ignition />
-        <Horizon />
-        <BrandStory />
-        <Capabilities />
-        <SelectedWork />
+        <Hero />
+        <Name />
+        <Services />
+        <Work />
         <Process />
-        <FinalCta />
-        <Footer />
+        <Landing />
       </main>
     </>
   );
