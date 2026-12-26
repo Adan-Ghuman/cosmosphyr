@@ -52,7 +52,7 @@ export function Navigation() {
     <>
       <header className="topbar">
         <button type="button" className="brand" aria-label="Cosmosphyr, back to the start" onClick={() => goTo("horizon")}>
-          <Image src="/logo.png" alt="" width={44} height={44} priority />
+          <Image src="/logo.svg" alt="" width={36} height={36} priority unoptimized />
           <span>cosmosphyr</span>
         </button>
         <nav aria-label="Main">

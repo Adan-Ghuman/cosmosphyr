@@ -122,7 +122,10 @@ vec4 planet(vec3 rd, out float miss){
     float cities = pow(vnoise(o*46.),5.)*smoothstep(.42,.62,vnoise(o*7.+3.))*land;
     float spark = pow(vnoise(o*120.),4.);
     cities *= mix(1., pow(vnoise(o*230.),3.)*pow(vnoise(o*410.+9.),2.)*26., smoothstep(3.,8.,uRadius));
-    surface += vec3(1.,.66,.36)*cities*(2.1+spark*6.)*(1.-day)*uLife*(1.-c*.8)*uDim;
+    float glow = cities*(2.1+spark*6.);
+    /* When the ground dims behind the form, its brightest lights soften the most. */
+    glow = mix(log(1.+glow)*.62, glow, smoothstep(.2,1.,uDim));
+    surface += vec3(1.,.66,.36)*glow*(1.-day)*uLife*(1.-c*.8)*uDim;
     float rim = pow(1.-facing,3.2);
     surface += vec3(.30,.56,1.)*rim*(.25+day*1.5)*uLife;
     col = mix(col,surface,solid);

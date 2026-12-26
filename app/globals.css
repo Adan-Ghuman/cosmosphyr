@@ -248,8 +248,7 @@ html[data-landed="true"] .topbar {
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  margin-left: -0.5rem;
+  gap: 0.6rem;
   font-size: 1.1875rem;
   font-weight: 600;
   font-stretch: 118%;
