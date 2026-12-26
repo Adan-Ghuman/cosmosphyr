@@ -107,19 +107,22 @@ vec4 planet(vec3 rd, out float miss){
     float land = smoothstep(.485,.505,e);
     float rough = fbm(o*9.,3);
     vec3 sea = mix(vec3(.012,.055,.20),vec3(.03,.17,.44),smoothstep(.30,.50,e));
-    vec3 ground = mix(vec3(.20,.29,.40),vec3(.62,.72,.84),smoothstep(.5,.72,e+rough*.12));
-    ground = mix(ground, vec3(.93,.96,1.), smoothstep(.33,.42,abs(lat)+rough*.05));
+    vec3 ground = mix(vec3(.085,.15,.235),vec3(.36,.46,.58),smoothstep(.50,.74,e+(rough-.45)*.22));
+    ground = mix(ground, vec3(.80,.87,.96), smoothstep(.36,.41,abs(lat)+(rough-.45)*.14));
+    /* Relief: slopes that face the sun catch it. */
+    vec2 slope = vec2(dFdx(e),dFdy(e))*uRes.y/max(uRadius,1.);
     float light = dot(n,normalize(uSun));
+    float relief = 1.+clamp(-dot(slope,normalize(uSun.xy+1e-4))*.2*smoothstep(450.,1250.,uRes.y*uRadius),-.4,.5)*land*step(uRadius,4.);
     float day = smoothstep(-.12,.35,light);
-    vec3 surface = mix(sea,ground,land)*(day*1.25+.035);
+    vec3 surface = mix(sea,ground,land)*(day*1.25*relief+.03);
     vec3 halfway = normalize(normalize(uSun)-rd);
-    surface += vec3(.9,.95,1.)*pow(max(dot(n,halfway),0.),60.)*(1.-land)*day*.7;
-    float c = smoothstep(.47,.72,fbm(o*3.1+vec3(uTime*.012,0.,uTime*.008),4))*uLife;
-    surface = mix(surface, vec3(.92,.95,1.)*(day*1.15+.02), c*.75);
+    surface += vec3(.45,.68,1.)*(pow(max(dot(n,halfway),0.),26.)*.10+pow(max(dot(n,halfway),0.),240.)*.28)*(1.-land)*day;
+    float c = smoothstep(.49,.68,fbm(o*vec3(2.6,4.4,2.6)+rough*.7+vec3(uTime*.012,0.,uTime*.008),4))*uLife;
+    surface = mix(surface, vec3(.80,.87,.97)*(day*1.1+.015), c*.7);
     float cities = pow(vnoise(o*46.),5.)*smoothstep(.42,.62,vnoise(o*7.+3.))*land;
     float spark = pow(vnoise(o*120.),4.);
     cities *= mix(1., pow(vnoise(o*230.),3.)*pow(vnoise(o*410.+9.),2.)*26., smoothstep(3.,8.,uRadius));
-    surface += vec3(1.,.66,.36)*cities*(1.4+spark*5.)*(1.-day)*uLife*(1.-c*.8)*uDim;
+    surface += vec3(1.,.66,.36)*cities*(2.1+spark*6.)*(1.-day)*uLife*(1.-c*.8)*uDim;
     float rim = pow(1.-facing,3.2);
     surface += vec3(.30,.56,1.)*rim*(.25+day*1.5)*uLife;
     col = mix(col,surface,solid);
@@ -193,6 +196,8 @@ void main(){
   float stream = uStream*step(p.y,-.1);
   p.y = mix(p.y, -.12-fract((-p.y-.12)/1.15+uTime*.16)*1.15, stream);
 
+  float swept = asin(clamp(p.y/max(length(p),1e-4),-1.,1.))/3.14159265+.5;
+
   float born = clamp(uBirth*1.7-rnd.w*.7,0.,1.); born = 1.-pow(1.-born,4.);
   p *= born;
 
@@ -221,6 +226,8 @@ void main(){
   col += pulse*vec3(.6,.75,1.)*1.6;
   float nearFade = smoothstep(.25,1.4,depth);
   float alpha = uAlpha*hidden*tw*(.42+big*.6+pulse*.5)*nearFade*smoothstep(0.,.15,uBirth);
+  /* The ground forms out of the dust: each grain goes as the surface reaches it. */
+  if(uHide > 0.) alpha *= 1.-smoothstep(-.10,-.045,uHide*1.24-.12-swept);
   /* Structures fade with depth so near edges read first. */
   alpha *= mix(1., .3+.95*smoothstep(-.9,.9,p.z), uDepth);
   /* While leaving the sphere, only what is seen through the opening exists. */

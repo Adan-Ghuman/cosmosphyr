@@ -45,7 +45,7 @@ const WIDE: Placement = {
   x: [
     [HERO, 0.4], [HERO + 0.45, 0.36], [NAME + 0.25, 0],
     [NAME + 0.72, 0], [NAME + 1, 0.44], [s[5], 0.44], [SERVICES + 0.86, 0],
-    [EXIT[0], 0], [EXIT[0] + 0.0001, 0.3], [b[4], 0.3], [LANDING + 0.02, 0],
+    [EXIT[0], 0], [EXIT[0] + 0.0001, 0.36], [b[4] - 0.02, 0.36], [LANDING + 0.02, 0],
   ],
   y: [
     [HERO, 0.08], [NAME + 0.25, 0], [PROCESS + 0.78, 0],
@@ -81,17 +81,29 @@ const MORPHS: readonly (readonly [number, number, number])[] = [
 const ALPHA: Track = [
   [HERO, 0.95], [NAME + 0.3, 0.8], [SERVICES, 0.95], [DIVE[0], 0.9], [WORK + 0.08, 0.4],
   [EXIT[0] - 0.05, 0.4], [EXIT[0] - 0.005, 0], [EXIT[0] + 0.005, 0], [EXIT[0] + 0.03, 1.15],
-  [b[1], 0.95], [b[2], 0.55], [b[3], 0.1], [b[3] + 0.1, 0],
+  [b[1], 0.95], [b[2], 0.8], [b[3], 0.8], [b[3] + 0.03, 0],
 ];
 const NEBULA: Track = [[HERO, 1], [NAME + 0.3, 0.6], [SERVICES, 0.75], [WORK, 0.7], [PROCESS, 0.45], [LANDING, 0.5]];
 const TILT: Track = [[HERO, 0.62], [NAME + 0.3, 0.3], [NAME + 0.8, 0.2], [s[0], 0.12], [s[5], 0.12], [WORK, 0]];
-const JITTER: Track = [[EXIT[0], 0.85], [PROCESS, 0.6], [b[1] - 0.1, 0.45], [b[1] + 0.02, 0]];
-const WIRE: Track = [[b[1] - 0.06, 0], [b[1] + 0.09, 1]];
-const SOLID: Track = [[b[2] - 0.05, 0], [b[2] + 0.12, 1]];
-const LIFE: Track = [[b[3] - 0.04, 0], [b[3] + 0.1, 1]];
-const SUN_X: Track = [[b[2], -0.7], [b[3], -0.75], [b[3] + 0.12, -0.92], [b[4], -0.9], [LANDING - 0.1, 0]];
-const SUN_Y: Track = [[b[3], 0.42], [b[4], 0.4]];
-const SUN_Z: Track = [[b[3], 0.55], [b[3] + 0.12, 0.12], [b[4], 0.08], [LANDING - 0.1, -1]];
+/*
+ * The planet. Each change runs for the whole of its step and hands over to the
+ * next one, so there is no stretch of scrolling where nothing moves.
+ */
+const JITTER: Track = [[EXIT[0], 0.8], [b[1] + 0.04, 0]];
+const WIRE: Track = [[b[1] - 0.07, 0], [b[2] - 0.01, 1]];
+const SOLID: Track = [[b[2] - 0.05, 0], [b[3] + 0.01, 1]];
+const LIFE: Track = [[b[3] - 0.05, 0], [b[4] - 0.02, 1]];
+const SUN_X: Track = [[b[2], -0.62], [b[4], -0.94], [LANDING - 0.1, 0]];
+const SUN_Y: Track = [[b[2], 0.5], [b[4], 0.36]];
+const SUN_Z: Track = [[b[2], 0.72], [b[4], 0.06], [LANDING - 0.1, -1]];
+const PLANET_TILT = 0.32;
+
+/** Turn of the planet: steady with the scroll, easing off as you come in to land. */
+const planetSpin = (t: number) => {
+  const p = t - PROCESS;
+  const calm = b[4] - PROCESS;
+  return 3.4 * (p < calm ? p : calm + (1 - Math.exp((calm - p) * 6)) / 6);
+};
 const SUN_POWER: Track = [[LANDING - 0.1, 0], [LANDING + 0.05, 1]];
 
 const wrap = (a: number) => a - Math.PI * 2 * Math.round(a / (Math.PI * 2));
@@ -331,14 +343,16 @@ export function createEngine({ canvas, images, reducedMotion }: EngineOptions): 
     depth = lerp(depth, 0, dive);
 
     if (t >= EXIT[0]) {
-      const base = tall ? 0.82 : 1.55;
-      const fall = smooth(b[4] - 0.02, LANDING + 0.04, t);
+      const nearer = clamp((t - EXIT[0]) / (b[4] - EXIT[0]));
+      const base = tall ? lerp(0.66, 0.82, nearer) : lerp(1.2, 1.74, nearer);
+      const fall = smooth(b[4] - 0.05, LANDING + 0.04, t);
       /* Contact: the ground rises behind the form as you descend. */
       const screens = (t - LANDING) * landingHeight;
       const rise = smooth(0.25, 1, screens);
       depth = DISTANCE;
-      scale = lerp(base, 9, fall);
-      y = lerp(y, lerp(-9.62, -7.1, rise), fall);
+      /* Growing by a constant ratio reads as a steady approach. */
+      scale = base * Math.pow(9 / base, fall);
+      y = lerp(y + base, lerp(-0.62, 1.9, rise), fall) - scale;
       w.uDim.value = lerp(1, 0.14, smooth(0.1, 0.7, screens));
     } else {
       w.uDim.value = 1;
@@ -369,8 +383,16 @@ export function createEngine({ canvas, images, reducedMotion }: EngineOptions): 
     const free = wrap(time.value * 0.09);
     const poised = Math.sin(time.value * 0.35) * 0.22 - 0.28 * weight(2) - 0.42 * weight(3) - 0.62 * weight(4) - 0.3 * weight(5);
     const orbit = lerp(free, poised, clamp(upright));
-    u.uYaw.value = lerp(orbit, yaw, dive * (t < EXIT[0] ? 1 : 0));
-    u.uTilt.value = read(TILT, t) * (1 - held * 0.5) + 0.1 * weight(3) + 0.38 * weight(4);
+    /* Offset so that land, not ocean, faces the viewer when the lights come on. */
+    const planetYaw = -1.7 + time.value * 0.012 + planetSpin(t);
+    if (t < EXIT[0]) {
+      u.uYaw.value = lerp(orbit, yaw, dive);
+      u.uTilt.value = read(TILT, t) * (1 - held * 0.5) + 0.1 * weight(3) + 0.38 * weight(4);
+    } else {
+      /* The dust turns with the planet it becomes. */
+      u.uYaw.value = -planetYaw;
+      u.uTilt.value = PLANET_TILT;
+    }
     u.uJitter.value = t < EXIT[0] ? 0 : read(JITTER, t);
     u.uAlpha.value = read(ALPHA, t);
     /* Loose stars follow the pointer. Finished shapes barely do, or they look dented. */
@@ -383,7 +405,7 @@ export function createEngine({ canvas, images, reducedMotion }: EngineOptions): 
     w.uWire.value = read(WIRE, t);
     w.uSolid.value = read(SOLID, t);
     w.uLife.value = read(LIFE, t);
-    w.uPlanetYaw.value = 0.6 + time.value * 0.03;
+    w.uPlanetYaw.value = planetYaw;
     /* The sun comes up from behind the visible edge of the planet, then rests on it. */
     const reach = Math.hypot(y, depth);
     const limb = Math.tan(Math.atan2(y, depth) + Math.asin(Math.min(0.999, scale / reach)));

@@ -31,7 +31,7 @@ export const SERVICE_STEPS = [0.08, 0.22, 0.36, 0.5, 0.64, 0.77] as const;
 /* Where the glimpse of the work wall is at rest and the gallery can open. */
 export const WORK_RANGE = [0.12, 0.54] as const;
 /* The first step starts before its stage docks, so it scrolls in as Work leaves. */
-export const PROCESS_STEPS = [-0.34, 0.21, 0.4, 0.58, 0.77] as const;
+export const PROCESS_STEPS = [-0.34, 0.19, 0.37, 0.55, 0.74] as const;
 
 export function stepIndex(steps: readonly number[], p: number) {
   if (p < steps[0] || p >= steps[steps.length - 1]) return -1;
