@@ -22,7 +22,7 @@ export function Work() {
   useStage(3, (p) => {
     const heading = workHeading(p, projects.length);
     setActive(p < WORK_RANGE[0] - 0.02 ? -1 : Math.round(heading));
-    setLive(p > 0.005 && p < 0.815);
+    setLive(p > 0.005 && p < 0.79);
     setVars(ref.current, { heading });
   });
 
@@ -99,7 +99,7 @@ export function Work() {
               </div>
               <button
                 type="button"
-                className="button button-ink"
+                className="button"
                 aria-label={`${siteCopy.work.open}: ${project.title}`}
                 onClick={(event) => {
                   const box = event.currentTarget.getBoundingClientRect();

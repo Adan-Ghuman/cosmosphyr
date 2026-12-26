@@ -28,10 +28,7 @@ export function Navigation() {
       onFrame(({ t, progress }) => {
         moonRef.current?.setAttribute("d", moonPath(progress));
         setStage(Math.min(STAGES.length - 1, Math.floor(t + 0.06)));
-        const inside = document.documentElement.dataset.scene !== "off" && t > 2.957 && t < 3.93;
         document.documentElement.dataset.landed = String(t > 5.2);
-        const tone = inside ? "day" : "night";
-        if (document.documentElement.dataset.tone !== tone) document.documentElement.dataset.tone = tone;
       }),
     [],
   );

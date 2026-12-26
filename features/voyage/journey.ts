@@ -10,7 +10,7 @@ export const STAGES = [
   { id: "cosmosphyr", label: "The name", landAt: 0.38 },
   { id: "capabilities", label: "Services", landAt: 0.14 },
   { id: "selected-work", label: "Work", landAt: 0.045 },
-  { id: "process", label: "Process", landAt: 0.13 },
+  { id: "process", label: "Process", landAt: 0.03 },
   { id: "contact", label: "Contact", landAt: 0 },
 ] as const;
 
