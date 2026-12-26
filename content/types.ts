@@ -9,6 +9,8 @@ export type ProjectDomain =
 
 export type Project = {
   id: string;
+  /** One line, shown on the wall of the sphere. */
+  summary?: string;
   title: string;
   client?: string;
   domain: ProjectDomain;
@@ -27,68 +29,27 @@ export type Project = {
   warningNotice?: string;
   gallery?: string[];
 };
-export type CapabilityIcon = "ai" | "software" | "web-mobile" | "cloud";
-
 export type Capability = {
   id: string;
-  icon: CapabilityIcon;
-  title:
-    | "AI & Intelligent Systems"
-    | "Software Engineering"
-    | "Web & Mobile"
-    | "Cloud & Automation";
+  title: string;
   description: string;
-  tags?: string[];
+  includes: string;
 };
 
 export type ProcessStep = {
   id: string;
-  label: "Curiosity" | "Exploration" | "Engineering" | "Impact";
+  label: string;
   description: string;
-  phase?: string;
-  tagline?: string;
-  deliverables?: string[];
+  deliverable: string;
 };
 
 export type SiteCopy = {
-  hero: {
-    headline: string;
-    subhead: string;
-    ctaLabel: string;
-    ctaHref: string;
-  };
-  brandStory: {
-    cosmos: string;
-    sphyr: string;
-    wordmark: string;
-    subtext: string;
-    story?: {
-      cosmosDescription: string;
-      sphyrDescription: string;
-      narrative: string;
-      tagline: string;
-    };
-  };
-
-  finalCta: {
-    eyebrow?: string;
-    headline: string;
-    rotatingPhrases?: string[];
-    subtext: string;
-    ctaLabel: string;
-    ctaHref: string;
-  };
-  contact: {
-    heading: string;
-    submitLabel: string;
-    deliveryPendingHelper: string;
-  };
-  selectedWork: {
-    eyebrow: string;
-    headline: string;
-    demoLabel: string;
-  };
-  isDraft: boolean;
+  hero: { lines: string[]; intro: string; cta: string; hint: string; hintDone: string };
+  name: { leftNote: string; rightNote: string; statement: string };
+  services: { heading: string };
+  work: { heading: string; note: string; open: string };
+  process: { heading: string };
+  contact: { heading: string; note: string };
 };
 
 export type ProjectTypeOption =

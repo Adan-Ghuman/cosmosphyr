@@ -1,47 +1,27 @@
-import type { Metadata } from "next";
-import { Geist } from "next/font/google";
-import { GalaxyBackground } from "@/shared/backgrounds/GalaxyBackground";
-import { GlobalClickSpark } from "@/shared/ui/GlobalClickSpark";
+import type { Metadata, Viewport } from "next";
+import { Mona_Sans } from "next/font/google";
 import "./globals.css";
 
-const bodyFace = Geist({
-  variable: "--font-body-face",
+/* One family, two extremes: wide like the cosmos, compact like the sphere. */
+const mona = Mona_Sans({
+  variable: "--font-mona",
   subsets: ["latin"],
+  axes: ["wdth"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Cosmosphyr",
+  title: "Cosmosphyr: software studio for AI, web, mobile and cloud",
   description:
-    "Cosmosphyr builds serious technology across AI, software engineering, web and mobile, and cloud automation.",
+    "Cosmosphyr takes scattered ideas and builds them into AI systems, web and mobile products, and the cloud they run on.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: "#02040b" };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${bodyFace.variable} h-full antialiased`}
-    >
-      <body
-        suppressHydrationWarning
-        className="min-h-full bg-background font-body text-text-primary"
-      >
-        <GalaxyBackground />
-        <GlobalClickSpark
-          sparkColor="#8ebfd4"
-          sparkSize={12}
-          sparkRadius={24}
-          sparkCount={10}
-          duration={420}
-        />
-        <div className="relative z-0">{children}</div>
-      </body>
+    <html lang="en" suppressHydrationWarning className={mona.variable}>
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }
-

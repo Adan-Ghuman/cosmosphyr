@@ -3,36 +3,30 @@ import type { ProcessStep } from "./types";
 export const processSteps: ProcessStep[] = [
   {
     id: "curiosity",
-    phase: "01",
     label: "Curiosity",
-    tagline: "Constraint Discovery",
-    description: "Clarify the real constraints, scope, and architectural requirements behind the request.",
-    deliverables: ["Root-Cause Analysis", "Boundary Mapping", "Core Requirements"],
+    description:
+      "It starts as dust. We ask questions until we know what the real problem is, what it must connect to, and what can wait.",
+    deliverable: "You get the problem and the scope, on one page.",
   },
   {
     id: "exploration",
-    phase: "02",
     label: "Exploration",
-    tagline: "Architecture & Design Doc",
-    description: "Author comprehensive design documents and architectural blueprints before any code is written.",
-    deliverables: ["System Design Doc", "Architecture Blueprint", "Threat & Risk Spec"],
+    description:
+      "Then a blueprint. We draw the whole system and argue with it on paper, where changing your mind is cheap.",
+    deliverable: "You get a design document you can approve or reject.",
   },
   {
     id: "engineering",
-    phase: "03",
     label: "Engineering",
-    tagline: "Spec-Driven Execution",
-    description: "Implement strictly against approved design documents with hardened interfaces and verified contracts.",
-    deliverables: ["Document-Driven Code", "Interface Contracts", "Automated Test Suites"],
+    description:
+      "Now the ground forms. We build against the approved design, with automated tests holding each piece in place.",
+    deliverable: "You get working software to try as it grows.",
   },
   {
     id: "impact",
-    phase: "04",
     label: "Impact",
-    tagline: "Production Hardening",
-    description: "Ship outcomes that hold up in production environments with continuous verification, not demos alone.",
-    deliverables: ["Zero-Downtime Releases", "SLA Verification", "Compounding Value"],
+    description:
+      "Lights come on. We release it, watch how it behaves with real people, and fix what the real world finds.",
+    deliverable: "You get a live product, and us still around.",
   },
 ];
-
-

@@ -3,34 +3,30 @@ import type { Capability } from "./types";
 export const capabilities: Capability[] = [
   {
     id: "ai",
-    icon: "ai",
     title: "AI & Intelligent Systems",
     description:
-      "Retrieval-augmented assistants, applied ML workflows, and decision systems grounded in real product constraints.",
-    tags: ["LLM Agents", "Applied ML", "RAG Workflows"],
+      "Assistants that answer from your own documents and show where the answer came from. Models that help people decide, inside the tools they already use.",
+    includes: "LLM agents, retrieval (RAG), applied machine learning",
   },
   {
     id: "software",
-    icon: "software",
     title: "Software Engineering",
     description:
-      "Reliable application architecture, APIs, and platforms built for maintainability and scale.",
-    tags: ["Distributed APIs", "Architecture", "High Scale"],
+      "APIs and platforms made of clear, separate parts, so the next feature slots in instead of knocking something over.",
+    includes: "Backend systems, APIs, architecture",
   },
   {
     id: "web-mobile",
-    icon: "web-mobile",
     title: "Web & Mobile",
     description:
-      "Product-grade web and mobile experiences with performance, accessibility, and conversion in mind.",
-    tags: ["Next.js / React", "Performance-First", "Fluid UI"],
+      "Products that load fast, read clearly and feel right under a thumb. One team designs and builds them for every screen.",
+    includes: "Next.js, React, mobile apps, 3D on the web",
   },
   {
     id: "cloud",
-    icon: "cloud",
     title: "Cloud & Automation",
     description:
-      "Cloud infrastructure, automation, and operational tooling that keep systems deployable and observable.",
-    tags: ["IaC & CI/CD", "Observability", "Cloud Native"],
+      "Releases that ship themselves, servers that report their own problems, and a setup you can rebuild from scratch.",
+    includes: "Infrastructure as code, CI/CD, monitoring",
   },
 ];
