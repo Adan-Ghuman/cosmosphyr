@@ -2,6 +2,7 @@
 
 import { useId, useRef, type FormEvent } from "react";
 import { projectTypeOptions } from "@/content";
+import { BlankHints } from "./BlankHints";
 import type { ContactFormValues } from "./types";
 import { useContactForm } from "./useContactForm";
 
@@ -104,6 +105,7 @@ export function ContactSentence() {
           Write back to me at{" "}
           <input {...field("email")} aria-label="Your email" type="email" autoComplete="email" inputMode="email" placeholder="you@company.com" />
         </span>
+        <BlankHints />
       </div>
 
       <div className="letter-foot">
