@@ -9,7 +9,7 @@ export const STAGES = [
   { id: "horizon", label: "Cosmos", landAt: 0 },
   { id: "cosmosphyr", label: "The name", landAt: 0.38 },
   { id: "capabilities", label: "Services", landAt: 0.14 },
-  { id: "selected-work", label: "Work", landAt: 0.045 },
+  { id: "selected-work", label: "Work", landAt: 0.16 },
   { id: "process", label: "Process", landAt: 0.03 },
   { id: "contact", label: "Contact", landAt: 0 },
 ] as const;
@@ -118,13 +118,12 @@ export function goTo(id: StageId, local?: number) {
   scrollToY(box.top + box.height * (local ?? STAGES[index].landAt));
 }
 
-export function nudge(pixels: number) {
-  if (lenis) lenis.scrollTo(lenis.targetScroll + pixels, { lerp: 0.12 });
-  else window.scrollBy(0, pixels);
-}
+let pauses = 0;
 
+/** Lock or unlock the page. Locks stack, so a dialog can open on top of the gallery. */
 export function pauseScroll(paused: boolean) {
-  if (paused) lenis?.stop();
+  pauses = Math.max(0, pauses + (paused ? 1 : -1));
+  if (pauses > 0) lenis?.stop();
   else lenis?.start();
-  document.documentElement.style.overflow = paused ? "hidden" : "";
+  document.documentElement.style.overflow = pauses > 0 ? "hidden" : "";
 }

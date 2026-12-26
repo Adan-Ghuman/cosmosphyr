@@ -4,34 +4,36 @@ export const siteCopy: SiteCopy = {
   hero: {
     lines: ["Out of everything,", "one thing that works."],
     intro:
-      "Cosmosphyr is a software studio. We take ideas that are still scattered and build them into AI systems, web and mobile products, and the cloud they run on.",
+      "We're a software studio. Bring us a rough idea or a daily headache, and we'll build the app, website or automation that takes care of it.",
     cta: "Start a project",
     hint: "Press and hold to pull the stars together",
-    hintDone: "That is the job, more or less",
+    hintDone: "That's what we do with ideas",
   },
   name: {
-    leftNote: "Cosmos is everything out there. Every idea, every unknown, every maybe.",
-    rightNote: "Sphyr is the sphere we live in, where things have to actually work.",
+    leftNote: "Cosmos is everything out there, including the idea you haven't started yet.",
+    rightNote: "Sphyr is the sphere we live on, where that idea has to work on a Monday morning.",
     statement:
-      "We work at the letter they share. Scattered ideas come in from one side, and something solid leaves from the other.",
+      "We work where the two meet. You bring the big idea, and we make it something people can use.",
   },
   /* One short line for each move between sections. */
   beats: {
     gather: "Every idea starts out scattered.",
-    connect: "Bring the pieces close enough, and they start to connect.",
+    connect: "Put the right pieces together, and it starts to work.",
     enter: "Now come inside.",
-    origin: "Every one of them started right here.",
+    origin: "Each one began as a loose idea.",
     yours: "The next one could be yours.",
   },
-  services: { heading: "What we build" },
+  services: { heading: "What we do" },
   work: {
-    heading: "Now you're inside.",
-    note: "Everything on these walls is something we built. Keep scrolling to turn around, or drag.",
+    heading: "Have a look around.",
+    note: "Everything on these walls is something we built. Open it up, or keep scrolling.",
     open: "Look closer",
+    all: "See all our work",
+    close: "Close",
   },
-  process: { heading: "How a world gets built" },
+  process: { heading: "How an idea becomes real" },
   contact: {
     heading: "What are you building?",
-    note: "Finish the sentences below. A person reads every message and writes back.",
+    note: "Fill in the blanks and send it over. A real person reads every message and replies.",
   },
 };

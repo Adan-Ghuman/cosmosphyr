@@ -167,7 +167,7 @@ void main(){
 
 export const particleVertex = /* glsl */ `#version 300 es
 precision highp float;
-in vec3 s0; in vec3 s1; in vec3 s2; in vec3 s3; in vec3 s4; in vec3 s5; in vec4 rnd;
+in vec3 s0; in vec3 s1; in vec3 s2; in vec3 s3; in vec3 s4; in vec3 s5; in vec3 s6; in vec4 rnd;
 uniform mat4 projectionMatrix;
 uniform float uTime; uniform int uFrom; uniform int uTo; uniform float uMix; uniform float uBirth;
 uniform float uYaw; uniform float uTilt; uniform float uScale; uniform vec3 uCenter; uniform float uJitter;
@@ -176,7 +176,7 @@ uniform float uExit; uniform vec2 uExitAt;
 uniform float uAlpha; uniform float uHide; uniform float uSignal; uniform float uStream; uniform float uDepth;
 out vec4 vColor;
 
-vec3 shape(int i){ return i==0?s0:i==1?s1:i==2?s2:i==3?s3:i==4?s4:s5; }
+vec3 shape(int i){ return i==0?s0:i==1?s1:i==2?s2:i==3?s3:i==4?s4:i==5?s5:s6; }
 
 void main(){
   float k = clamp((uMix*1.55-rnd.x*.55),0.,1.); k = k*k*(3.-2.*k);

@@ -73,6 +73,40 @@ const network = (count: number) => {
   });
 };
 
+/** Data: a bar chart with its trend line rising above it. */
+const chart = (count: number) => {
+  const heights = [0.42, 0.7, 0.56, 0.98, 0.86, 1.3, 1.62];
+  const floor = -0.88;
+  const half = 0.13;
+  const at = (i: number) => (i / (heights.length - 1) - 0.5) * 2.5;
+  const points = heights.map((h, i): V3 => [at(i), floor + h + 0.24, 0]);
+  const area = heights.reduce((sum, h) => sum + h + 0.35, 0);
+  return build(count, () => {
+    const kind = rand();
+    if (kind < 0.07) return [(rand() - 0.5) * 3, floor - 0.03, (rand() - 0.5) * 0.5];
+    if (kind < 0.2) {
+      const i = Math.floor(rand() * (points.length - 1));
+      return along(points[i], points[i + 1], rand());
+    }
+    if (kind < 0.32) {
+      const n = points[Math.floor(rand() * points.length)];
+      const s = onSphere();
+      return [n[0] + s[0] * 0.065, n[1] + s[1] * 0.065, n[2] + s[2] * 0.065];
+    }
+    let pick = rand() * area;
+    const i = Math.max(0, heights.findIndex((h) => (pick -= h + 0.35) <= 0));
+    const h = heights[i];
+    const side = () => (rand() < 0.5 ? -half : half);
+    /* Mostly edges, with a light fill so the bars read as solid. */
+    if (rand() < 0.4) return [at(i) + (rand() * 2 - 1) * half, floor + rand() * h, side()];
+    if (rand() < 0.62) return [at(i) + side(), floor + rand() * h, side()];
+    const top = rand() < 0.7 ? h : 0;
+    return rand() < 0.5
+      ? [at(i) + (rand() * 2 - 1) * half, floor + top, side()]
+      : [at(i) + side(), floor + top, (rand() * 2 - 1) * half];
+  });
+};
+
 /** Software: eight modules, one still being slotted into place. */
 const lattice = (count: number) => {
   const cubes: V3[] = [];
@@ -165,13 +199,13 @@ const cloud = (count: number) => {
   });
 };
 
-export const SHAPE_NAMES = ["galaxy", "sphere", "network", "lattice", "screens", "cloud"] as const;
+export const SHAPE_NAMES = ["galaxy", "sphere", "network", "chart", "lattice", "screens", "cloud"] as const;
 
 export function createShapes(count: number) {
   const random = new Float32Array(count * 4);
   for (let i = 0; i < random.length; i += 1) random[i] = rand();
   return {
-    shapes: [galaxy, sphere, network, lattice, screens, cloud].map((make) => make(count)),
+    shapes: [galaxy, sphere, network, chart, lattice, screens, cloud].map((make) => make(count)),
     random,
   };
 }

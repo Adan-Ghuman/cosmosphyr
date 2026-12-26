@@ -4,25 +4,26 @@ export const projects: Project[] = [
   // 1. Live Web & AI Production Systems
   {
     id: "echomind",
-    summary: "An assistant that answers from your own documents and cites them.",
+    summary: "Ask your company's documents a question and get an answer with its source.",
     title: "EchoMind",
-    domain: "AI & Intelligent Systems",
+    domain: "AI & Automation",
     status: "live",
     problem:
-      "Organizations need conversational access to proprietary knowledge bases without hallucinated answers or sensitive data leakage.",
+      "The answer is usually in a document somewhere. Finding it means searching folders or interrupting the one person who knows.",
     solution:
-      "A RAG-powered AI conversation and knowledge assistant featuring hybrid dense semantic vector retrieval and context-gated citation verification.",
+      "A chat assistant that reads your documents and answers in plain language. It shows where each answer came from, so you can check it.",
     technology: ["AI / LLMs", "RAG", "Vector Search", "Next.js", "Python"],
-    outcome: "Sub-200ms vector search across 50,000+ internal documents with 98% citation accuracy.",
+    outcome:
+      "People ask a question instead of digging through folders, and they can see the source before they trust the answer.",
     metrics: [
       { label: "Retrieval Time", value: "<180ms" },
       { label: "Indexed Docs", value: "50,000+" },
       { label: "Citation Accuracy", value: "98%" },
     ],
     architectureHighlights: [
-      "Hybrid BM25 + dense semantic vector retrieval pipeline",
-      "Automated prompt-shielding and hallucination filters",
-      "Air-gapped enterprise privacy controls",
+      "Searches by meaning as well as by exact words",
+      "Checks an answer against its source before showing it",
+      "Filters out attempts to trick it into bad answers",
     ],
     isNDA: false,
     demoUrl: "https://echo-mind-wheat.vercel.app/",
@@ -30,15 +31,15 @@ export const projects: Project[] = [
   },
   {
     id: "forgekit",
-    summary: "A 3D studio where teams design their own jerseys and caps.",
+    summary: "Design your team's jerseys and caps in 3D, then ask for a quote.",
     title: "ForgeKit",
     domain: "Web & Mobile",
     client: "Technosoft",
     status: "live",
     problem:
-      "Sportswear customization platforms often rely on static 2D preview mockups, causing customer dissatisfaction, high return rates, and disconnected order quote flows.",
+      "Flat pictures don't show how a jersey will really look, so customers order something and get a surprise.",
     solution:
-      "A web-based 3D product customizer built on Three.js and React Three Fiber that enables real-time 360° sportswear design (jerseys, caps), dynamic decal and text placement, persistent JSON design state, and instant quote submission.",
+      "A 3D designer that runs in the browser. Teams pick colours, add names, text and logos, turn the jersey around, then send it off for a quote.",
     technology: [
       "Three.js",
       "React Three Fiber",
@@ -48,16 +49,16 @@ export const projects: Project[] = [
       "Cloudinary",
     ],
     outcome:
-      "Engineered a full-stack 3D configurator delivering 60 FPS real-time material updates, multi-zone color manipulation, and persistent account design state.",
+      "Customers see the finished product before they ask for a price. Their designs are saved, so they can come back and change them.",
     metrics: [
       { label: "3D Viewport", value: "60 FPS" },
       { label: "Color Zones", value: "Real-time" },
       { label: "Stack", value: "R3F + MERN" },
     ],
     architectureHighlights: [
-      "GLTF/GLB 3D viewport powered by React Three Fiber with OrbitControls and zero-latency material zone shaders",
-      "Dynamic canvas texture engine for real-time text, typography, and Cloudinary logo decals",
-      "Full-stack MERN architecture with JWT authentication, design CRUD persistence, and MongoDB quote snapshots",
+      "Colours, text and logos update on the 3D model as you edit",
+      "Every design is saved to the customer's account",
+      "A quote request keeps an exact copy of the design",
     ],
     isNDA: false,
     demoUrl: "https://forge-kit-nine.vercel.app/",
@@ -65,25 +66,26 @@ export const projects: Project[] = [
   },
   {
     id: "dreamspace",
-    summary: "Furniture shown in your own room through AR, with one console to run the shop.",
+    summary: "See furniture in your own room before you buy it.",
     title: "DreamSpace",
     domain: "Web & Mobile",
     status: "live",
     problem:
-      "Interior spatial planning requires both an intuitive consumer mobile AR app and a centralized administration console to manage 3D spatial models, product catalogs, and vendor orders.",
+      "It's hard to buy a sofa from a photo. And the shop selling it has 3D models, products and orders to keep in line.",
     solution:
-      "A two-part spatial commerce architecture: an AR mobile experience for spatial room previews paired with an enterprise web admin dashboard for real-time 3D asset ingestion, catalog curation, and order telemetry.",
+      "Two products that work together: a phone app that places furniture in your room using AR, and an admin panel where the shop runs everything behind it.",
     technology: ["Next.js", "Admin Console", "Mobile AR", "TypeScript", "Tailwind CSS"],
-    outcome: "Delivered two-part spatial commerce platform; currently previewing the live enterprise admin console with real-time catalog and order orchestration.",
+    outcome:
+      "Shoppers can judge size and style at home. The shop manages its products and orders in one place. The live link opens the admin panel.",
     metrics: [
       { label: "Architecture", value: "Mobile + Admin" },
       { label: "Asset Pipeline", value: "glTF / USDZ" },
       { label: "Admin Console", value: "Live Preview" },
     ],
     architectureHighlights: [
-      "Two-part ecosystem: AR Mobile visualizer + centralized Enterprise Web Admin Panel",
-      "Real-time 3D catalog synchronization and spatial model asset pipeline",
-      "Multi-vendor order routing and inventory state management console",
+      "AR previews at home, on a phone",
+      "3D models and products managed from one panel",
+      "Orders from several sellers handled together",
     ],
     isNDA: false,
     demoUrl: "https://dream-space-admin-panel-peb3.vercel.app/",
@@ -93,28 +95,26 @@ export const projects: Project[] = [
   // 2. Data & Analytics Flagships (Featured BI & Data Engineering Suite)
   {
     id: "loan-default-risk",
-    summary: "Which borrowers default, and why, in one Power BI report.",
+    summary: "Which loans go bad, and what they have in common.",
     title: "Loan Default Risk Analysis",
     domain: "Data & Analytics",
     status: "live",
     problem:
-      "Financial institutions face severe credit default exposure and non-performing loan losses when borrower risk dynamics across income brackets, credit ratings, and employment tenures are fragmented across siloed records.",
+      "A lender's risk is hidden across thousands of loan records. Without a clear view, it only shows up when payments stop.",
     solution:
-      "An end-to-end banking analytics pipeline utilizing Python (Pandas) data transformation, complex SQL portfolio KPI queries, Excel pivot models, and an interactive executive Power BI risk telemetry dashboard.",
+      "We cleaned the loan data with Python, worked out the key figures in SQL, and built a Power BI dashboard to explore them.",
     technology: ["Python", "Pandas", "SQL", "Power BI", "Excel", "Risk Analytics"],
     outcome:
-      "Identified critical default drivers across lower-income and lower-credit segments, providing risk executives with proactive portfolio mitigation and credit scoring insights.",
+      "The dashboard shows defaults gathering among borrowers with lower incomes and lower credit scores, so a lender knows where to look first.",
     metrics: [
       { label: "Core Pipeline", value: "Python + SQL" },
       { label: "Executive BI", value: "Power BI" },
       { label: "Domain", value: "Credit Risk" },
     ],
     architectureHighlights: [
-      "Cleaned, prepared, and transformed multi-variable loan portfolio records using Python (Pandas)",
-      "Engineered analytical SQL queries to compute default rates, loss exposure, and portfolio KPIs",
-      "Designed an interactive executive Power BI dashboard with dynamic drill-downs by credit score, employment stability, and loan purpose",
-      "Conducted exploratory data analysis to isolate high-risk customer segments and repayment predictors",
-      "Utilized Excel pivot tables for financial model reconciliation and rapid audit validation",
+      "Filter by credit score, job history or loan purpose",
+      "Default rates and losses worked out in SQL",
+      "Figures cross-checked in Excel",
     ],
     isNDA: false,
     image: "/projects/loan-default-risk-analysis-preview.webp",
@@ -129,28 +129,26 @@ export const projects: Project[] = [
   },
   {
     id: "cyclic-bike-share",
-    summary: "How casual riders and members use a city's bikes differently.",
+    summary: "Why some riders subscribe and others just rent for the day.",
     title: "Cyclistic Bike-Share Analytics",
     domain: "Data & Analytics",
     status: "live",
     problem:
-      "Urban micro-mobility operators struggle to maximize conversion and fleet utilization without granular behavioral clarity distinguishing casual pay-per-trip riders from subscribed annual commuter members.",
+      "A bike-share company wants more yearly members. First it has to know how members ride differently from everyone else.",
     solution:
-      "A comprehensive end-to-end analytics workflow based on the Google Data Analytics Capstone, combining Excel Power Query preprocessing, Python (Pandas & NumPy) transformation in Jupyter Notebook, MySQL structured storage, and an interactive Power BI operational dashboard.",
+      "Based on Google's public data analytics case study. We cleaned the trip data in Excel and Python, stored it in MySQL, and built a Power BI dashboard.",
     technology: ["Python", "Pandas", "NumPy", "MySQL", "Excel", "Power BI"],
     outcome:
-      "Uncovered key behavioral differences between casual riders and annual members across weekdays, rideable bike types, and average trip lengths, delivering data-backed strategies to drive membership conversion.",
+      "The two groups differ in the days they ride, the bikes they choose and how long they stay out. That tells a marketing team who to talk to, and when.",
     metrics: [
       { label: "Data Pipeline", value: "Python + MySQL" },
       { label: "Transformation", value: "Excel + Pandas" },
       { label: "Visualization", value: "Power BI" },
     ],
     architectureHighlights: [
-      "Conducted thorough data cleaning and preprocessing in Excel using Power Query, Pivot Tables, and advanced formulas to ensure data accuracy",
-      "Performed multi-dataset transformation, standardization, and concatenation in Python (Pandas and NumPy) via Jupyter Notebook",
-      "Engineered automated Python ingestion pipeline into MySQL for structured relational storage and scalable querying",
-      "Executed targeted SQL analysis to extract aggregate rides, average ride duration variances, user segmentation, and hourly/weekly trends",
-      "Designed an interactive multi-sheet Power BI dashboard showcasing ride distribution by user tier, weekday trends, and rideable type telemetry",
+      "Trip data from several files cleaned and combined",
+      "Trends by hour, weekday and bike type",
+      "A dashboard with several pages to explore",
     ],
     isNDA: false,
     image: "/projects/cyclic-bike-share-analytics-preview.webp",
@@ -165,28 +163,26 @@ export const projects: Project[] = [
   },
   {
     id: "world-bank-gdp",
-    summary: "Decades of world GDP, explorable by country and region.",
+    summary: "Decades of the world's economy on a few clear pages.",
     title: "World Bank Global GDP Analytics",
     domain: "Data & Analytics",
     status: "live",
     problem:
-      "Macroeconomic decision-makers and global analysts face difficulty tracking and comparing cross-country GDP trajectories across multi-decade World Bank datasets without unified modeling and storytelling.",
+      "World Bank data covers every country over many years. In a spreadsheet, that's far too much to take in.",
     solution:
-      "An interactive multi-page Power BI dashboard utilizing World Bank GDP datasets, featuring Power Query ETL data cleaning, relational data modeling, custom DAX growth measures, and analytical storytelling visuals.",
+      "A Power BI dashboard that turns the raw tables into maps, rankings and growth charts you can click through.",
     technology: ["Power BI", "DAX", "Power Query", "Data Modeling", "Economic Analytics"],
     outcome:
-      "Structured multi-decade global economic trends across countries and regions into interactive storytelling views with decomposition trees, ribbon charts, geo-spatial maps, and KPI benchmark cards.",
+      "Pick a region or a country, see how it grew, and compare it with the rest of the world.",
     metrics: [
       { label: "BI Engine", value: "Power BI + DAX" },
       { label: "ETL & Modeling", value: "Power Query" },
       { label: "Dataset", value: "World Bank" },
     ],
     architectureHighlights: [
-      "Ingested and normalized historical World Bank GDP indicators across global countries and regions via Power Query",
-      "Constructed multi-table relational data models with time-intelligence and regional classification dimensions",
-      "Formulated custom DAX measures to calculate compound annual growth rates, global GDP rankings, and regional contribution shares",
-      "Designed rich multi-page interactive visual layouts including decomposition trees, ribbon charts, treemaps, and trend matrices",
-      "Implemented dynamic cross-filtering, interactive regional slicers, and KPI cards to deliver comprehensive analytical storytelling",
+      "Growth rates and world rankings by country",
+      "Maps and charts that filter each other",
+      "Each region's share of the world economy",
     ],
     isNDA: false,
     image: "/projects/world-bank-gdp-preview.webp",
@@ -201,16 +197,16 @@ export const projects: Project[] = [
   },
   {
     id: "aura-arq",
-    summary: "A storefront that sells in several currencies and languages.",
+    summary: "An online store that speaks your customer's language and currency.",
     title: "Aura & Arq",
     domain: "Web & Mobile",
     status: "live",
     problem:
-      "A luxury lifestyle brand needed multi-currency storefronts, internationalized inventory, and a custom operations dashboard.",
+      "A lifestyle brand wanted to sell in more than one country without running a separate shop for each.",
     solution:
-      "A headless e-commerce platform with edge caching, localized checkout, and unified administrative tooling.",
+      "One online store that shows the right language and currency for each visitor, with a panel for the team to manage stock and orders.",
     technology: ["Next.js", "Headless Commerce", "Stripe Connect", "i18n", "Tailwind CSS"],
-    outcome: "Production e-commerce storefront deployed live on Vercel with localized currency and optimistic cart management.",
+    outcome: "The store is live, and you can open it below.",
     metrics: [
       { label: "Architecture", value: "Headless" },
       { label: "Cart Latency", value: "Zero-latency" },
@@ -219,9 +215,9 @@ export const projects: Project[] = [
     archiveNotice:
       "Originally engineered for client production; standalone deployment showcase preserved live on Vercel.",
     architectureHighlights: [
-      "Edge-rendered multi-currency localized product catalog",
-      "Zero-latency optimistic cart state management",
-      "Role-based fulfillment and warehouse management console",
+      "Several languages and currencies in one store",
+      "A basket that updates the moment you tap",
+      "Separate access for managers and warehouse staff",
     ],
     isNDA: false,
     demoUrl: "https://shophub-orpin.vercel.app/",
@@ -229,27 +225,28 @@ export const projects: Project[] = [
   },
   {
     id: "pingly",
-    summary: "Team chat designed to keep working when the connection doesn't.",
+    summary: "Team chat that keeps your messages when the connection drops.",
     title: "Pingly Messenger",
-    domain: "Software Engineering",
+    domain: "Custom Software",
     status: "live",
     warningNotice:
-      "This system is currently unavailable due to upstream infrastructure and socket synchronization issues. Engineering investigation and restoration are in progress.",
+      "Pingly is offline right now because of a server problem, so there is no live link to try.",
     problem:
-      "Distributed engineering teams needed dependable, zero-lag cross-platform messaging without fragile socket synchronization or message drops.",
+      "Most chat apps assume you're always online. When the signal goes, messages get stuck or lost.",
     solution:
-      "A resilient real-time chat and presence architecture with local-first offline sync, WebSocket clustering, and end-to-end payload encryption.",
+      "A messaging app that stores messages on your device first and sends them when you're back online.",
     technology: ["Realtime Sockets", "WebRTC", "React", "Node.js", "Redis"],
-    outcome: "Live production deployment on Sevalla. System is temporarily experiencing technical unavailability.",
+    outcome:
+      "It ran live until a server problem took it offline. We're working on bringing it back.",
     metrics: [
       { label: "Availability", value: "Degraded" },
       { label: "Socket Latency", value: "<45ms" },
       { label: "Sync Engine", value: "Local-First" },
     ],
     architectureHighlights: [
-      "Clustered Redis pub/sub brokers for sub-50ms message delivery",
-      "Local-first state reconciliation for offline message queuing",
-      "End-to-end payload encryption and typing presence heartbeats",
+      "Messages wait safely while you're offline",
+      "See who's online and who's typing",
+      "Messages are encrypted",
     ],
     isNDA: false,
     demoUrl: "https://pingly-d3dss.sevalla.app/",

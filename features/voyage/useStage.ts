@@ -15,7 +15,7 @@ export function useStage(index: number, apply: (p: number, frame: JourneyFrame) 
   useEffect(() => {
     let previous = Number.NaN;
     return onFrame((frame) => {
-      const p = Math.min(1.2, Math.max(-0.2, frame.t - index));
+      const p = Math.min(1.2, Math.max(-0.5, frame.t - index));
       if (p === previous) return;
       previous = p;
       latest.current(p, frame);

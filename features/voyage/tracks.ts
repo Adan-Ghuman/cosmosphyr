@@ -26,22 +26,16 @@ export function read(track: Track, t: number) {
 }
 
 /* Local beats shared by the canvas and the DOM. All are 0–1 within a stage. */
-export const NAME_MERGE = [0.06, 0.4] as const;
-export const SERVICE_STEPS = [0.09, 0.27, 0.44, 0.61, 0.76] as const;
-export const WORK_RANGE = [0.11, 0.79] as const;
+export const NAME_MERGE = [0.17, 0.42] as const;
+export const SERVICE_STEPS = [0.08, 0.22, 0.36, 0.5, 0.64, 0.77] as const;
+/* Where the glimpse of the work wall is at rest and the gallery can open. */
+export const WORK_RANGE = [0.12, 0.54] as const;
 /* The first step starts before its stage docks, so it scrolls in as Work leaves. */
-export const PROCESS_STEPS = [-0.14, 0.21, 0.4, 0.58, 0.77] as const;
+export const PROCESS_STEPS = [-0.34, 0.21, 0.4, 0.58, 0.77] as const;
 
 export function stepIndex(steps: readonly number[], p: number) {
   if (p < steps[0] || p >= steps[steps.length - 1]) return -1;
   let index = 0;
   for (let i = 1; i < steps.length - 1; i += 1) if (p >= steps[i]) index = i;
   return index;
-}
-
-/** Heading in units of projects, settling briefly on each one. */
-export function workHeading(p: number, count: number) {
-  const raw = clamp((p - WORK_RANGE[0]) / (WORK_RANGE[1] - WORK_RANGE[0])) * (count - 1);
-  const base = Math.floor(raw);
-  return base + smooth(0.2, 0.8, raw - base);
 }

@@ -22,11 +22,11 @@ const BEATS: Beat[] = [
   /* The galaxy starts to fold in. */
   { text: gather, time: [0.24, 0.42, 0.84, 0.95], at: "58%" },
   /* The sphere loosens, crosses the screen and becomes a network. */
-  { text: connect, time: [1.63, 1.93, 2.03, 2.085], at: "50%" },
+  { text: connect, time: [1.63, 1.93, 2.02, 2.07], at: "50%" },
   /* The sphere grows until you are through its skin. */
-  { text: enter, time: [2.765, 2.82, 2.89, 2.985], at: "50%", className: "beat-enter" },
+  { text: enter, time: [2.785, 2.835, 2.9, 2.995], at: "50%", className: "beat-enter" },
   /* The opening shows the dust that everything is made from. */
-  { text: origin, time: [3.812, 3.855, 3.9, 3.935], at: "36%" },
+  { text: origin, time: [3.545, 3.645, 3.755, 3.84], at: "36%" },
   /* The finished planet drops away beneath you. */
   { text: yours, time: [4.755, 4.82, 4.885, 4.94], at: "30%" },
 ];

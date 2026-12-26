@@ -48,7 +48,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: "Transmission rate limit reached. Please wait several minutes before retrying.",
+          error: "That's a lot of messages in a short time. Please wait ten minutes and try again.",
         },
         { status: 429 }
       );
@@ -60,7 +60,7 @@ export async function POST(req: Request) {
       body = await req.json();
     } catch {
       return NextResponse.json(
-        { success: false, error: "Malformed payload received." },
+        { success: false, error: "We couldn't read that message. Please try again." },
         { status: 400 }
       );
     }
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
       await new Promise((resolve) => setTimeout(resolve, 600));
       return NextResponse.json({
         success: true,
-        message: "Transmission received. We will initiate contact shortly.",
+        message: "Your message is on its way to us.",
       });
     }
 
@@ -84,28 +84,28 @@ export async function POST(req: Request) {
 
     if (!trimmedName || trimmedName.length < 2 || trimmedName.length > 80) {
       return NextResponse.json(
-        { success: false, error: "A valid name (2 to 80 characters) is required." },
+        { success: false, error: "Add your name, between 2 and 80 characters." },
         { status: 400 }
       );
     }
 
     if (!trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
       return NextResponse.json(
-        { success: false, error: "A valid email address is required." },
+        { success: false, error: "That email address looks incomplete." },
         { status: 400 }
       );
     }
 
     if (!selectedCategory || !projectTypeOptions.includes(selectedCategory)) {
       return NextResponse.json(
-        { success: false, error: "Please select a valid project scope category." },
+        { success: false, error: "Pick what you need help with." },
         { status: 400 }
       );
     }
 
     if (!trimmedMessage || trimmedMessage.length < 10 || trimmedMessage.length > 2000) {
       return NextResponse.json(
-        { success: false, error: "Project brief must be between 10 and 2,000 characters." },
+        { success: false, error: "Tell us about the idea in 10 to 2,000 characters." },
         { status: 400 }
       );
     }
@@ -124,7 +124,7 @@ export async function POST(req: Request) {
 
       return NextResponse.json({
         success: true,
-        message: "Transmission logged (Development Mode). We will initiate contact shortly.",
+        message: "Your message is on its way to us.",
       });
     }
 
@@ -163,7 +163,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: "Your message did not go through. Please try again in a moment.",
+          error: "Your message didn't go through. Please try again in a moment.",
         },
         { status: 502 }
       );
@@ -171,7 +171,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: "Transmission received. We will initiate contact shortly.",
+      message: "Your message is on its way to us.",
     });
   } catch (error) {
     console.error("[Cosmosphyr Contact API] Unexpected error handling request:", error);

@@ -29,7 +29,7 @@ export function ContactSentence() {
   if (status === "success") {
     return (
       <div className="letter letter-sent" role="status">
-        <p>Thank you, {values.name.trim() || "friend"}. Your message is on its way to us.</p>
+        <p>Thank you, {values.name.trim() || "friend"}. Your message is on its way, and we&apos;ll write back soon.</p>
         <button type="button" className="button button-line" onClick={resetForm}>
           <span>Write another</span>
         </button>
