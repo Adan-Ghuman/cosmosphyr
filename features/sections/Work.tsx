@@ -22,7 +22,7 @@ export function Work() {
   useStage(3, (p) => {
     const heading = workHeading(p, projects.length);
     setActive(p < WORK_RANGE[0] - 0.02 ? -1 : Math.round(heading));
-    setLive(p > 0.005 && p < 0.79);
+    setLive(p > 0.005 && p < 0.815);
     setVars(ref.current, { heading });
   });
 

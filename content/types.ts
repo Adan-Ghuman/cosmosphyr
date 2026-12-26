@@ -46,6 +46,7 @@ export type ProcessStep = {
 export type SiteCopy = {
   hero: { lines: string[]; intro: string; cta: string; hint: string; hintDone: string };
   name: { leftNote: string; rightNote: string; statement: string };
+  beats: { gather: string; connect: string; enter: string; origin: string; yours: string };
   services: { heading: string };
   work: { heading: string; note: string; open: string };
   process: { heading: string };

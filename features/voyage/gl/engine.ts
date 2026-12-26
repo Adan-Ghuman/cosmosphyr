@@ -34,7 +34,7 @@ const PROCESS = 4;
 const LANDING = 5;
 
 const DIVE: readonly [number, number] = [SERVICES + 0.83, WORK + 0.05];
-const EXIT: readonly [number, number] = [WORK + 0.8, WORK + 0.92];
+const EXIT: readonly [number, number] = [WORK + 0.815, WORK + 0.925];
 
 /** Placement is in fractions of the half-viewport, so it adapts to any screen. */
 type Placement = { x: Track; y: Track; scale: Track };
@@ -397,7 +397,8 @@ export function createEngine({ canvas, images, reducedMotion }: EngineOptions): 
         const p = panel.mesh.program.uniforms;
         const near = 1 - smooth(0.25, 0.75, Math.abs(i - heading / spacing));
         p.uAngle.value = angle;
-        p.uActive.value = near;
+        /* The lights go down as you leave, so the line over the wall stays readable. */
+        p.uActive.value = near * (1 - clamp((t - EXIT[0] + 0.015) / 0.035));
         p.uGrow.value = 0.94 + near * 0.06 - Math.min(0.05, Math.abs(turning) * 0.9);
         p.uLoaded.value = lerp(p.uLoaded.value, panel.ready ? 1 : 0, 0.06);
         p.uHover.value = lerp(p.uHover.value, hovered === i && !reducedMotion ? 1 : 0, 0.09);

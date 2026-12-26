@@ -101,7 +101,7 @@ main {
   height: 540vh;
 }
 .work {
-  height: 780vh;
+  height: 730vh;
 }
 .process {
   height: 480vh;
@@ -587,6 +587,41 @@ html[data-landed="true"] .topbar {
 .kicker {
   font-size: clamp(1.0625rem, 1.45vw, 1.3rem);
   font-weight: 500;
+}
+
+/* ---------- Lines between sections ---------- */
+
+.beat {
+  position: fixed;
+  z-index: 2;
+  left: var(--pad);
+  top: var(--at, 50%);
+  width: min(27rem, 38vw);
+  font-size: clamp(1.75rem, 3.3vw, 3.3rem);
+  font-weight: 540;
+  font-stretch: 108%;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  text-shadow: 0 0 1.2em var(--void), 0 0 0.5em var(--void);
+  pointer-events: none;
+  visibility: hidden;
+  opacity: calc(1 - var(--out));
+  translate: 0 calc(-50% - var(--out) * 5vh);
+}
+
+.beat[data-on="true"] {
+  visibility: visible;
+}
+
+/* This one hangs in the middle of the sphere and passes you as you fly in. */
+.beat-enter {
+  left: 0;
+  width: 100%;
+  text-align: center;
+  translate: 0 -50%;
+  scale: calc(1 + var(--out) * 1.6);
+  filter: blur(calc(var(--out) * 10px));
 }
 
 /* ---------- Services ---------- */
@@ -1162,6 +1197,17 @@ html[data-landed="true"] .topbar {
     align-items: end;
   }
 
+  .beat {
+    --at: 62% !important;
+    width: calc(100% - 2 * var(--pad));
+    font-size: clamp(1.75rem, 7.6vw, 3.6rem);
+  }
+
+  .beat-enter {
+    --at: 50% !important;
+    width: 100%;
+  }
+
   .step-nav {
     width: 100%;
     margin-top: 1.5rem;
@@ -1242,6 +1288,10 @@ html[data-landed="true"] .topbar {
 /* ---------- Static layout: no WebGL, or reduced motion requested ---------- */
 
 html[data-scene="off"] {
+  .beat {
+    display: none;
+  }
+
   .stage {
     height: auto;
   }
