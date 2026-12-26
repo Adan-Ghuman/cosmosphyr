@@ -10,18 +10,25 @@ type Inquiry = {
   receivedAt: string;
 };
 
-/* Same palette as the site. Mail clients need plain hex values. */
-const VOID = "#02040b";
-const PANEL = "#081022";
-const STAR = "#eef3fb";
-const ICE = "#a9ccf2";
-const DAWN = "#ffb884";
+/*
+ * Light is written inline, because some mail apps (Gmail among them) ignore
+ * dark mode styles. The dark set is applied by the classes in the style block.
+ */
+const LIGHT = { page: "#eef3fb", card: "#ffffff", line: "#d5e0f0", panel: "#f1f6fd", text: "#0a1a3a", soft: "#4a5b7c", link: "#2450b8" };
+const DARK: typeof LIGHT = { page: "#02040b", card: "#081022", line: "#1b2a4a", panel: "#101c36", text: "#eef3fb", soft: "#a9ccf2", link: "#a9ccf2" };
+const COBALT = "#2f63d6";
 const FONT = "'Mona Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif";
 
-const IMAGES = [
-  { file: "email-horizon.jpg", contentId: "cosmosphyr-horizon" },
-  { file: "logo-email.png", contentId: "cosmosphyr-logo" },
-];
+const IMAGES = [{ file: "logo-email.png", contentId: "cosmosphyr-logo" }];
+
+/** The dark rules. Outlook on the web marks dark mode with attributes, everyone else with a media query. */
+const darkRules = (text = "", fill = text) => `
+      ${fill}.page { background-color: ${DARK.page} !important; }
+      ${fill}.card { background-color: ${DARK.card} !important; border-color: ${DARK.line} !important; }
+      ${fill}.panel { background-color: ${DARK.panel} !important; }
+      ${text}.text { color: ${DARK.text} !important; }
+      ${text}.soft { color: ${DARK.soft} !important; }
+      ${text}.link { color: ${DARK.link} !important; }`;
 
 /** Inline images. A missing one is skipped so the message itself still goes out. */
 export async function loadEmailImages() {
@@ -49,7 +56,7 @@ const escapeHtml = (value: string) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
 
-/** The inquiry, laid out as the same letter the visitor filled in on the site. */
+/** The inquiry: who it is, what they need, their message, and one button to answer. */
 export function buildInquiryEmail({ name, email, category, message, receivedAt }: Inquiry) {
   const plainName = (stripTags(name).trim() || name).replace(/\s+/g, " ");
   const plainMessage = stripTags(message);
@@ -59,15 +66,12 @@ export function buildInquiryEmail({ name, email, category, message, receivedAt }
   const safe = {
     name: escapeHtml(plainName),
     email: escapeHtml(email),
-    topic: escapeHtml(topic),
+    topic: escapeHtml(topic).replace(" &amp; ", "&nbsp;&amp;&nbsp;"),
     message: escapeHtml(plainMessage).replace(/\r?\n/g, "<br>"),
     preview: escapeHtml(plainMessage.replace(/\s+/g, " ").slice(0, 110)),
     receivedAt: escapeHtml(receivedAt),
   };
   const reply = `mailto:${escapeHtml(encodeURI(email))}?subject=${encodeURIComponent(`Your project with Cosmosphyr`)}`;
-  const answer = (value: string) =>
-    `<span style="color:${DAWN};border-bottom:2px solid #8a6349;">${value}</span>`;
-
   const text = [
     `Hello, I'm ${plainName}, and I need help with ${topic}.`,
     "",
@@ -84,68 +88,78 @@ export function buildInquiryEmail({ name, email, category, message, receivedAt }
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="supported-color-schemes" content="dark">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
   <title>${escapeHtml(subject)}</title>
   <style>
-    :root { color-scheme: dark; supported-color-schemes: dark; }
     @media (max-width: 520px) {
-      .pad { padding-left: 24px !important; padding-right: 24px !important; }
-      .letter { font-size: 22px !important; }
+      .outer { padding: 16px 12px 32px !important; }
+      .pad { padding-left: 22px !important; padding-right: 22px !important; }
+      .title { font-size: 23px !important; }
     }
   </style>
+  <style>
+    :root { color-scheme: light dark; supported-color-schemes: light dark; }
+    @media (prefers-color-scheme: dark) {${darkRules()}
+    }
+  </style>
+  <style>${darkRules("[data-ogsc] ", "[data-ogsb] ")}
+  </style>
 </head>
-<body style="margin:0;padding:0;background-color:${VOID};" bgcolor="${VOID}">
+<body class="page" style="margin:0;padding:0;background-color:${LIGHT.page};">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${safe.preview}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${VOID}" style="background-color:${VOID};">
+  <table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${LIGHT.page};">
     <tr>
-      <td align="center" style="padding:0 0 40px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;font-family:${FONT};color:${STAR};">
+      <td class="outer" align="center" style="padding:36px 16px 48px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:580px;">
           <tr>
-            <td class="pad" style="padding:28px 40px 20px;">
+            <td style="padding:0 0 18px;">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td style="padding-right:10px;"><img src="cid:cosmosphyr-logo" width="36" height="36" alt="" style="display:block;border:0;"></td>
-                  <td style="font-family:${FONT};font-size:18px;font-weight:600;letter-spacing:-0.02em;color:${STAR};">cosmosphyr</td>
+                  <td style="padding-right:12px;"><img src="cid:cosmosphyr-logo" width="40" height="40" alt="" style="display:block;border:0;"></td>
+                  <td class="text" style="font-family:${FONT};font-size:18px;font-weight:600;letter-spacing:-0.02em;color:${LIGHT.text};">cosmosphyr</td>
                 </tr>
               </table>
             </td>
           </tr>
           <tr>
-            <td style="font-size:0;line-height:0;"><img src="cid:cosmosphyr-horizon" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td>
-          </tr>
-          <tr>
-            <td class="pad letter" style="padding:32px 40px 0;font-family:${FONT};font-size:27px;line-height:1.5;font-weight:500;letter-spacing:-0.02em;color:${STAR};">
-              Hello, I&#039;m ${answer(safe.name)}, and I need help with ${answer(safe.topic)}. Here is the idea:
-            </td>
-          </tr>
-          <tr>
-            <td class="pad" style="padding:22px 40px 0;">
+            <td class="card" style="background-color:${LIGHT.card};border:1px solid ${LIGHT.line};border-radius:20px;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td bgcolor="${PANEL}" style="background-color:${PANEL};border-radius:16px;padding:22px 24px;font-family:${FONT};font-size:17px;line-height:1.6;color:${STAR};word-break:break-word;">${safe.message}</td>
+                  <td class="pad title text" style="padding:34px 36px 0;font-family:${FONT};font-size:27px;line-height:1.3;font-weight:600;letter-spacing:-0.02em;color:${LIGHT.text};word-break:break-word;">
+                    ${safe.name} needs help with ${safe.topic}
+                  </td>
                 </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td class="pad letter" style="padding:24px 40px 0;font-family:${FONT};font-size:27px;line-height:1.5;font-weight:500;letter-spacing:-0.02em;color:${STAR};word-break:break-word;">
-              Write back to me at <a href="${reply}" style="color:${DAWN};text-decoration:none;border-bottom:2px solid #8a6349;">${safe.email}</a>
-            </td>
-          </tr>
-          <tr>
-            <td class="pad" style="padding:32px 40px 0;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td bgcolor="${DAWN}" style="background-color:${DAWN};border-radius:999px;">
-                    <a href="${reply}" style="display:inline-block;padding:15px 28px;font-family:${FONT};font-size:16px;font-weight:600;color:#2a1206;text-decoration:none;">Reply to ${safe.name}</a>
+                  <td class="pad" style="padding:22px 36px 0;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td class="panel text" style="background-color:${LIGHT.panel};border-radius:14px;padding:20px 22px;font-family:${FONT};font-size:17px;line-height:1.6;color:${LIGHT.text};word-break:break-word;">${safe.message}</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="pad soft" style="padding:22px 36px 0;font-family:${FONT};font-size:16px;line-height:1.6;color:${LIGHT.soft};word-break:break-word;">
+                    Their email: <a class="link" href="${reply}" style="color:${LIGHT.link};font-weight:600;text-decoration:underline;">${safe.email}</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="pad" style="padding:24px 36px 36px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td bgcolor="${COBALT}" style="background-color:${COBALT};border-radius:999px;">
+                          <a href="${reply}" style="display:inline-block;padding:14px 28px;font-family:${FONT};font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;">Reply to ${safe.name}</a>
+                        </td>
+                      </tr>
+                    </table>
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
           <tr>
-            <td class="pad" style="padding:36px 40px 0;font-family:${FONT};font-size:14px;line-height:1.6;color:${ICE};">
+            <td class="soft" style="padding:18px 4px 0;font-family:${FONT};font-size:14px;line-height:1.6;color:${LIGHT.soft};">
               Sent from the contact form on ${safe.receivedAt}.
             </td>
           </tr>
