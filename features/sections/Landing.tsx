@@ -12,6 +12,7 @@ import { setVars, useStage } from "@/features/voyage/useStage";
 export function Landing() {
   const skyRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLDivElement>(null);
+  const footerRef = useRef<HTMLElement>(null);
 
   useStage(5, (p) => setVars(skyRef.current, { in: smooth(-0.14, 0.015, p) }));
 
@@ -28,6 +29,17 @@ export function Landing() {
     return () => observer.disconnect();
   }, []);
 
+  /* The page map steps aside for the big name at the very bottom. */
+  useEffect(() => {
+    const el = footerRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      document.documentElement.dataset.footer = String(entry.isIntersecting);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section id="contact" className="landing" aria-label="Contact">
       <div ref={skyRef} className="landing-sky">
@@ -37,7 +49,7 @@ export function Landing() {
         <p className="landing-note">{siteCopy.contact.note}</p>
         <ContactSentence />
       </div>
-      <footer className="footer">
+      <footer ref={footerRef} className="footer">
         <GravityWord text="cosmosphyr" />
         <div className="footer-row">
           <p>© {new Date().getFullYear()} Cosmosphyr</p>

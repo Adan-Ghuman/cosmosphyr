@@ -16,8 +16,8 @@ export function Name() {
     setVars(ref.current, {
       show: smooth(-0.12, 0.04, p),
       merge: smooth(NAME_MERGE[0], NAME_MERGE[1], p),
-      note: band(p, -0.02, 0.07, 0.2, 0.3),
-      lock: band(p, 0.36, 0.41, 0.42, 0.56),
+      note: band(p, -0.05, 0.04, 0.14, 0.2),
+      lock: band(p, 0.38, 0.43, 0.44, 0.57),
       in: smooth(0.4, 0.54, p),
       out: smooth(0.6, 0.68, p),
     }),

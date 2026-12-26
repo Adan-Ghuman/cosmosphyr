@@ -11,9 +11,9 @@ const mona = Mona_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Cosmosphyr: software studio for AI, web, mobile and cloud",
+  title: "Cosmosphyr: AI, automation, web and app development",
   description:
-    "Cosmosphyr takes scattered ideas and builds them into AI systems, web and mobile products, and the cloud they run on.",
+    "Cosmosphyr is a software studio. We build AI and automation, dashboards, custom software, websites and apps for businesses.",
 };
 
 export const viewport: Viewport = { themeColor: "#02040b" };

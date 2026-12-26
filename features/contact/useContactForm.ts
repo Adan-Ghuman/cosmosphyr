@@ -24,33 +24,33 @@ export function validateContactForm(values: ContactFormValues): ContactFormError
 
   const trimmedName = values.name.trim();
   if (!trimmedName) {
-    errors.name = "Name is required.";
+    errors.name = "Tell us your name.";
   } else if (trimmedName.length < 2) {
     errors.name = "That name looks too short.";
   } else if (trimmedName.length > 80) {
-    errors.name = "Name cannot exceed 80 characters.";
+    errors.name = "That name is too long. Keep it under 80 characters.";
   }
 
   const trimmedEmail = values.email.trim();
   if (!trimmedEmail) {
-    errors.email = "Email address is required.";
+    errors.email = "Add your email so we can reply.";
   } else if (!EMAIL_REGEX.test(trimmedEmail)) {
     errors.email = "That email address looks incomplete.";
   }
 
   if (!values.projectType) {
-    errors.projectType = "Please select a project category.";
+    errors.projectType = "Pick what you need help with.";
   } else if (!projectTypeOptions.includes(values.projectType as ProjectTypeOption)) {
-    errors.projectType = "Invalid project category selected.";
+    errors.projectType = "Pick one of the options in the list.";
   }
 
   const trimmedMessage = values.message.trim();
   if (!trimmedMessage) {
-    errors.message = "Message cannot be empty.";
+    errors.message = "Tell us about the idea.";
   } else if (trimmedMessage.length < 10) {
     errors.message = "Tell us a little more about the idea.";
   } else if (trimmedMessage.length > 2000) {
-    errors.message = "Message cannot exceed 2000 characters.";
+    errors.message = "That's a little long. Keep it under 2,000 characters and we'll ask for the rest.";
   }
 
   return errors;
@@ -198,19 +198,19 @@ export function useContactForm() {
           await new Promise((resolve) => setTimeout(resolve, 600));
           setStatus("success");
           setStatusMessage(
-            "Transmission logged (Development Mode). We will initiate contact shortly."
+            "Your message is on its way to us."
           );
         } else {
           const data: ContactResponse = await response.json().catch(() => ({}));
           setStatus("error");
           setStatusMessage(
-            data.error || "Your message did not go through. Please try again in a moment."
+            data.error || "Your message didn't go through. Please try again in a moment."
           );
         }
       } catch {
         // Network or fetch failure fallback
         setStatus("error");
-        setStatusMessage("We could not reach the server. Check your connection and try again.");
+        setStatusMessage("We couldn't connect. Check your internet and try again.");
       }
     },
     [values]

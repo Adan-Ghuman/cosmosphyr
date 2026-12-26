@@ -2,8 +2,8 @@ export type ProjectStatus = "live" | "archived" | "nda";
 
 export type ProjectDomain =
   | "Data & Analytics"
-  | "AI & Intelligent Systems"
-  | "Software Engineering"
+  | "AI & Automation"
+  | "Custom Software"
   | "Enterprise Systems"
   | "Web & Mobile";
 
@@ -48,24 +48,24 @@ export type SiteCopy = {
   name: { leftNote: string; rightNote: string; statement: string };
   beats: { gather: string; connect: string; enter: string; origin: string; yours: string };
   services: { heading: string };
-  work: { heading: string; note: string; open: string };
+  work: { heading: string; note: string; open: string; all: string; close: string };
   process: { heading: string };
   contact: { heading: string; note: string };
 };
 
 export type ProjectTypeOption =
-  | "AI & Intelligent Systems"
-  | "Software Engineering"
+  | "AI & Automation"
+  | "Custom Software"
   | "Web & Mobile"
-  | "Cloud & Automation"
+  | "Cloud & DevOps"
   | "Data & Analytics"
   | "Other";
 
 export const projectTypeOptions: ProjectTypeOption[] = [
-  "AI & Intelligent Systems",
-  "Software Engineering",
-  "Web & Mobile",
-  "Cloud & Automation",
+  "AI & Automation",
   "Data & Analytics",
+  "Custom Software",
+  "Web & Mobile",
+  "Cloud & DevOps",
   "Other",
 ];

@@ -7,7 +7,6 @@ import {
   lerp,
   read,
   smooth,
-  workHeading,
   type Track,
 } from "../tracks";
 import { createShapes } from "./shapes";
@@ -33,8 +32,8 @@ const WORK = 3;
 const PROCESS = 4;
 const LANDING = 5;
 
-const DIVE: readonly [number, number] = [SERVICES + 0.83, WORK + 0.05];
-const EXIT: readonly [number, number] = [WORK + 0.815, WORK + 0.925];
+const DIVE: readonly [number, number] = [SERVICES + 0.845, WORK + 0.12];
+const EXIT: readonly [number, number] = [WORK + 0.55, WORK + 0.818];
 
 /** Placement is in fractions of the half-viewport, so it adapts to any screen. */
 type Placement = { x: Track; y: Track; scale: Track };
@@ -45,7 +44,7 @@ const b = PROCESS_STEPS.map((v) => PROCESS + v);
 const WIDE: Placement = {
   x: [
     [HERO, 0.4], [HERO + 0.45, 0.36], [NAME + 0.25, 0],
-    [NAME + 0.72, 0], [NAME + 1, 0.44], [s[4], 0.44], [SERVICES + 0.86, 0],
+    [NAME + 0.72, 0], [NAME + 1, 0.44], [s[5], 0.44], [SERVICES + 0.86, 0],
     [EXIT[0], 0], [EXIT[0] + 0.0001, 0.3], [b[4], 0.3], [LANDING + 0.02, 0],
   ],
   y: [
@@ -53,7 +52,7 @@ const WIDE: Placement = {
   ],
   scale: [
     [HERO, 1], [NAME + 0.15, 1.3], [NAME + 0.4, 0.98], [NAME + 0.75, 0.98], [NAME + 1, 1.22],
-    [s[4], 1.22], [DIVE[0], 1.5],
+    [s[5], 1.22], [DIVE[0], 1.5],
   ],
 };
 
@@ -61,10 +60,10 @@ const TALL: Placement = {
   x: [[HERO, 0.1], [NAME, 0]],
   y: [
     [HERO, 0.4], [HERO + 0.45, 0.36], [NAME + 0.1, 0], [NAME + 0.72, 0], [NAME + 1, 0.36],
-    [s[4], 0.36], [SERVICES + 0.86, 0], [EXIT[0], 0], [EXIT[0] + 0.0001, 0.36], [b[4], 0.36], [LANDING + 0.02, 0],
+    [s[5], 0.36], [SERVICES + 0.86, 0], [EXIT[0], 0], [EXIT[0] + 0.0001, 0.36], [b[4], 0.36], [LANDING + 0.02, 0],
   ],
   scale: [
-    [HERO, 0.55], [NAME, 0.5], [NAME + 0.2, 0.5], [NAME + 0.4, 0.6], [NAME + 0.75, 0.6], [NAME + 1, 0.66], [s[4], 0.66], [DIVE[0], 0.8],
+    [HERO, 0.55], [NAME, 0.5], [NAME + 0.2, 0.5], [NAME + 0.4, 0.6], [NAME + 0.75, 0.6], [NAME + 1, 0.66], [s[5], 0.66], [DIVE[0], 0.8],
   ],
 };
 
@@ -75,16 +74,17 @@ const MORPHS: readonly (readonly [number, number, number])[] = [
   [s[1] - 0.05, s[1] + 0.05, 3],
   [s[2] - 0.05, s[2] + 0.05, 4],
   [s[3] - 0.05, s[3] + 0.05, 5],
-  [s[4] - 0.02, s[4] + 0.08, 1],
+  [s[4] - 0.05, s[4] + 0.05, 6],
+  [s[5] - 0.02, s[5] + 0.08, 1],
 ];
 
 const ALPHA: Track = [
-  [HERO, 0.95], [NAME + 0.3, 0.8], [SERVICES, 0.95], [DIVE[0], 0.9], [WORK + 0.03, 0.4],
+  [HERO, 0.95], [NAME + 0.3, 0.8], [SERVICES, 0.95], [DIVE[0], 0.9], [WORK + 0.08, 0.4],
   [EXIT[0] - 0.05, 0.4], [EXIT[0] - 0.005, 0], [EXIT[0] + 0.005, 0], [EXIT[0] + 0.03, 1.15],
   [b[1], 0.95], [b[2], 0.55], [b[3], 0.1], [b[3] + 0.1, 0],
 ];
 const NEBULA: Track = [[HERO, 1], [NAME + 0.3, 0.6], [SERVICES, 0.75], [WORK, 0.7], [PROCESS, 0.45], [LANDING, 0.5]];
-const TILT: Track = [[HERO, 0.62], [NAME + 0.3, 0.3], [NAME + 0.8, 0.2], [s[0], 0.12], [s[4], 0.12], [WORK, 0]];
+const TILT: Track = [[HERO, 0.62], [NAME + 0.3, 0.3], [NAME + 0.8, 0.2], [s[0], 0.12], [s[5], 0.12], [WORK, 0]];
 const JITTER: Track = [[EXIT[0], 0.85], [PROCESS, 0.6], [b[1] - 0.1, 0.45], [b[1] + 0.02, 0]];
 const WIRE: Track = [[b[1] - 0.06, 0], [b[1] + 0.09, 1]];
 const SOLID: Track = [[b[2] - 0.05, 0], [b[2] + 0.12, 1]];
@@ -109,6 +109,8 @@ export type VoyageEngine = {
   hold: (down: boolean) => void;
   pick: (x: number, y: number) => number;
   hover: (index: number) => void;
+  /** Which project the viewer faces. Fractions are between two projects. */
+  aim: (index: number) => void;
   dispose: () => void;
 };
 
@@ -170,6 +172,7 @@ export function createEngine({ canvas, images, reducedMotion }: EngineOptions): 
   const particleGeometry = new Geometry(gl, {
     s0: { size: 3, data: shapes[0] }, s1: { size: 3, data: shapes[1] }, s2: { size: 3, data: shapes[2] },
     s3: { size: 3, data: shapes[3] }, s4: { size: 3, data: shapes[4] }, s5: { size: 3, data: shapes[5] },
+    s6: { size: 3, data: shapes[6] },
     rnd: { size: 4, data: random },
   });
   const particleMesh = new Mesh(gl, { mode: gl.POINTS, geometry: particleGeometry, program: particles, frustumCulled: false });
@@ -238,6 +241,7 @@ export function createEngine({ canvas, images, reducedMotion }: EngineOptions): 
   let spacing = 45 * RAD;
   let heading = 0;
   let turning = 0;
+  let aimed = 0;
   let mouse = [9, 9];
   const eased = [9, 9];
   let holding = false;
@@ -303,24 +307,24 @@ export function createEngine({ canvas, images, reducedMotion }: EngineOptions): 
       to = shape;
       k = clamp((t - start) / (end - start));
     }
-    if (t < NAME) k = Math.max(k, held * 0.96);
+    if (t < NAME) k = Math.max(k, held);
     u.uFrom.value = from;
     u.uTo.value = to;
     u.uMix.value = k;
     const weight = (shape: number) => (from === shape ? 1 - k : 0) + (to === shape ? k : 0);
-    const upright = weight(2) + weight(3) + weight(4) + weight(5);
+    const upright = weight(2) + weight(3) + weight(4) + weight(5) + weight(6);
     u.uSignal.value = weight(2);
-    u.uStream.value = weight(5);
-    u.uDepth.value = weight(3);
+    u.uStream.value = weight(6);
+    u.uDepth.value = weight(4);
 
     /* Placement */
     const place = tall ? TALL : WIDE;
     const halfH = TAN * DISTANCE;
     const halfW = halfH * aspect;
     const x = read(place.x, t) * halfW;
-    let y = read(place.y, t) * halfH;
+    let y = (read(place.y, t) + held * (tall ? 0 : 0.14)) * halfH;
     let depth = DISTANCE;
-    let scale = read(place.scale, t) * (1 + held * 0.12);
+    let scale = read(place.scale, t) * (1 - held * 0.16);
 
     const dive = smooth(DIVE[0], DIVE[1], t);
     scale = lerp(scale, 7, dive);
@@ -347,13 +351,13 @@ export function createEngine({ canvas, images, reducedMotion }: EngineOptions): 
     /* Inside the sphere */
     inside.value = t >= PROCESS ? 0 : smooth(DIVE[0], DIVE[0] + 0.06, t);
     /* On tall screens the next words arrive lower down, so the opening takes longer. */
-    const gone = tall ? WORK + 0.97 : EXIT[1];
+    const gone = tall ? WORK + 0.927 : EXIT[1];
     const leaving = clamp((t - EXIT[0]) / (gone - EXIT[0]));
     exit.value = t >= PROCESS ? 0 : Math.pow(leaving, 1.7) * (Math.hypot(aspect, 1) + 0.9);
     exitAt.value = [x / halfH, y / halfH];
 
     /* Turning inside the sphere */
-    const goal = workHeading(clamp(t - WORK), panels.length) * spacing;
+    const goal = aimed * spacing;
     turning = lerp(turning, goal - heading, 0.2);
     heading = goal;
     pitch.value = (tall ? 4.5 : 4.2) * RAD + (reducedMotion ? 0 : eased[1] < 2 ? eased[1] * -0.012 : 0);
@@ -363,13 +367,14 @@ export function createEngine({ canvas, images, reducedMotion }: EngineOptions): 
     w.uPitch.value = pitch.value;
 
     const free = wrap(time.value * 0.09);
-    const poised = Math.sin(time.value * 0.35) * 0.22 - 0.28 * weight(2) - 0.62 * weight(3) - 0.3 * weight(4);
+    const poised = Math.sin(time.value * 0.35) * 0.22 - 0.28 * weight(2) - 0.42 * weight(3) - 0.62 * weight(4) - 0.3 * weight(5);
     const orbit = lerp(free, poised, clamp(upright));
     u.uYaw.value = lerp(orbit, yaw, dive * (t < EXIT[0] ? 1 : 0));
-    u.uTilt.value = read(TILT, t) * (1 - held * 0.5) + 0.38 * weight(3);
+    u.uTilt.value = read(TILT, t) * (1 - held * 0.5) + 0.1 * weight(3) + 0.38 * weight(4);
     u.uJitter.value = t < EXIT[0] ? 0 : read(JITTER, t);
     u.uAlpha.value = read(ALPHA, t);
-    u.uPull.value = eased[0] > 2 ? 0 : (0.3 + held * 0.25) * (1 - dive);
+    /* Loose stars follow the pointer. Finished shapes barely do, or they look dented. */
+    u.uPull.value = eased[0] > 2 ? 0 : 0.3 * (1 - weight(1)) * (1 - 0.55 * clamp(upright)) * (1 - dive);
     u.uHide.value = t < EXIT[0] ? 0 : read(SOLID, t);
 
     /* Planet */
@@ -398,7 +403,7 @@ export function createEngine({ canvas, images, reducedMotion }: EngineOptions): 
         const near = 1 - smooth(0.25, 0.75, Math.abs(i - heading / spacing));
         p.uAngle.value = angle;
         /* The lights go down as you leave, so the line over the wall stays readable. */
-        p.uActive.value = near * (1 - clamp((t - EXIT[0] + 0.015) / 0.035));
+        p.uActive.value = near * (1 - clamp((t - EXIT[0] + 0.02) / 0.085));
         p.uGrow.value = 0.94 + near * 0.06 - Math.min(0.05, Math.abs(turning) * 0.9);
         p.uLoaded.value = lerp(p.uLoaded.value, panel.ready ? 1 : 0, 0.06);
         p.uHover.value = lerp(p.uHover.value, hovered === i && !reducedMotion ? 1 : 0, 0.09);
@@ -448,6 +453,9 @@ export function createEngine({ canvas, images, reducedMotion }: EngineOptions): 
     },
     hover: (i) => {
       hovered = i;
+    },
+    aim: (i) => {
+      aimed = i;
     },
     dispose: () => {
       gl.getExtension("WEBGL_lose_context")?.loseContext();

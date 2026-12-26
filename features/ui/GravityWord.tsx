@@ -31,8 +31,8 @@ export function GravityWord({ text }: { text: string }) {
         const next = values[i] + (goal - values[i]) * 0.14;
         if (Math.abs(next - values[i]) > 0.0005) moving = true;
         values[i] = next;
-        letter.style.fontStretch = `${75 + next * 50}%`;
-        letter.style.fontWeight = `${Math.round(300 + next * 500)}`;
+        letter.style.fontStretch = `${86 + next * 26}%`;
+        letter.style.fontWeight = `${Math.round(430 + next * 320)}`;
       });
       raf = visible && moving ? requestAnimationFrame(loop) : 0;
     };

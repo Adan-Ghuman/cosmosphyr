@@ -93,14 +93,14 @@ function ProjectDetails({ project, onClose }: { project: Project; onClose: () =>
           <p>{project.solution}</p>
         </section>
         <section>
-          <h3>Where it landed</h3>
+          <h3>How it turned out</h3>
           <p>{project.outcome}</p>
         </section>
       </div>
 
       {project.architectureHighlights && (
         <section className="project-inside">
-          <h3>Inside it</h3>
+          <h3>What&apos;s in it</h3>
           <ul>
             {project.architectureHighlights.map((item) => (
               <li key={item}>{item}</li>
@@ -113,7 +113,7 @@ function ProjectDetails({ project, onClose }: { project: Project; onClose: () =>
       <footer className="project-actions">
         {project.demoUrl && !project.warningNotice && (
           <a className="button" href={project.demoUrl} target="_blank" rel="noopener noreferrer">
-            <span>Open the live site</span>
+            <span>See it live</span>
           </a>
         )}
         <button type="button" className="button button-line" onClick={discuss}>

@@ -42,7 +42,7 @@ export function Services() {
               key={item.id}
               type="button"
               aria-current={i === active ? "step" : undefined}
-              onClick={() => goTo("capabilities", SERVICE_STEPS[i] + 0.07)}
+              onClick={() => goTo("capabilities", SERVICE_STEPS[i] + 0.06)}
             >
               <span className="step-bar" />
               <span className="step-label">{item.title}</span>
