@@ -17,6 +17,7 @@ export function ProjectDialog({ project, origin, onClose }: ProjectDialogProps) 
     const dialog = ref.current;
     if (!dialog || !project) return;
     dialog.showModal();
+    window.dispatchEvent(new Event("cosmosphyr:dialog-open"));
     dialog.scrollTop = 0;
     pauseScroll(true);
     return () => {

@@ -130,7 +130,8 @@ export function Work() {
       }
       const hit = isControl(event) ? -1 : (getEngine()?.pick(event.clientX, event.clientY) ?? -1);
       if (event.pointerType === "mouse") getEngine()?.hover(hit);
-      view.style.cursor = dragged && start && w.gallery ? "grabbing" : hit >= 0 ? "pointer" : w.gallery ? "grab" : "";
+      const facing = hit >= 0 && (!w.gallery || hit === Math.round(w.aim));
+      view.dataset.cursor = dragged && start && w.gallery ? "dragging" : facing ? "open" : w.gallery ? "drag" : "";
     };
     const up = (event: PointerEvent) => {
       if (!start) return;

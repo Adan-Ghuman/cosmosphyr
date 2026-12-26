@@ -16,12 +16,29 @@
   --ease: cubic-bezier(0.2, 0.75, 0.15, 1);
   --in: 0;
   --out: 0;
+
+  /* Drawn by the system, so they never lag. The second set is for sharp screens. */
+  --cur-arrow: url("/cursors/arrow.png") 5 5, auto;
+  --cur-hand: url("/cursors/hand.png") 11 4, pointer;
+  --cur-open: url("/cursors/open.png") 16 16, grab;
+  --cur-closed: url("/cursors/closed.png") 16 16, grabbing;
+}
+
+@supports (cursor: image-set(url("/cursors/arrow.png") 1x) 0 0, auto) {
+  :root {
+    --cur-arrow: image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow@2x.png") 2x) 5 5, auto;
+    --cur-hand: image-set(url("/cursors/hand.png") 1x, url("/cursors/hand@2x.png") 2x) 11 4, pointer;
+    --cur-open: image-set(url("/cursors/open.png") 1x, url("/cursors/open@2x.png") 2x) 16 16, grab;
+    --cur-closed: image-set(url("/cursors/closed.png") 1x, url("/cursors/closed@2x.png") 2x) 16 16, grabbing;
+  }
 }
 
 @layer base {
   html {
     background: var(--void);
     -webkit-text-size-adjust: 100%;
+    cursor: var(--cur-arrow);
+    scrollbar-color: rgb(169 204 242 / 0.45) transparent;
   }
 
   body {
@@ -33,8 +50,10 @@
     overflow-x: clip;
   }
 
-  button {
-    cursor: pointer;
+  a,
+  button,
+  label {
+    cursor: var(--cur-hand);
   }
 
   h1,
@@ -351,17 +370,276 @@ html[data-gallery="true"] .topbar {
   font-weight: 700;
 }
 
+/* ---------- Scrollbar ---------- */
+
+.track {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-scene="on"] {
+    scrollbar-width: none;
+  }
+
+  html[data-scene="on"]::-webkit-scrollbar {
+    display: none;
+  }
+
+  html[data-scene="on"] .track {
+    display: block;
+    position: fixed;
+    z-index: 9;
+    top: 5.5rem;
+    right: 0;
+    bottom: 5.5rem;
+    width: 1.5rem;
+    transition:
+      opacity 300ms,
+      visibility 300ms;
+  }
+
+  html[data-gallery="true"] .track {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.track-line {
+  position: absolute;
+  inset: 0;
+  cursor: var(--cur-open);
+  touch-action: none;
+}
+
+.track-line[data-dragging="true"] {
+  cursor: var(--cur-closed);
+}
+
+.track-line::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  background: var(--ice);
+  opacity: 0.22;
+  transition: opacity 300ms;
+}
+
+.track-line:is(:hover, [data-busy="true"], [data-dragging="true"])::before {
+  opacity: 0.45;
+}
+
+.track-notch {
+  position: absolute;
+  left: calc(50% - 2.5px);
+  width: 6px;
+  height: 1px;
+  background: var(--ice);
+  opacity: 0.55;
+}
+
+.track-planet {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.track-planet::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--ice) 45%, var(--cobalt));
+  box-shadow: 0 0 12px rgb(110 160 255 / 0.75);
+  transition: scale 350ms var(--ease);
+}
+
+.track-line:is(:hover, [data-dragging="true"]) .track-planet::before {
+  scale: 1.6;
+}
+
+.track-planet i {
+  position: absolute;
+  left: -1.5px;
+  top: 0;
+  width: 3px;
+  height: 70px;
+  border-radius: 3px;
+  background: linear-gradient(rgb(169 204 242 / 0.9), transparent);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+/* ---------- Pointer ---------- */
+
+.pointer-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  pointer-events: none;
+  contain: strict;
+}
+
+.orbit {
+  --size: 0.62;
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  transition: opacity 250ms;
+}
+
+.orbit-ring {
+  position: absolute;
+  left: -28px;
+  top: -28px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1.5px solid rgb(169 204 242 / 0.6);
+  scale: var(--size);
+  transition:
+    scale 380ms var(--ease),
+    border-color 250ms,
+    background 250ms;
+}
+
+/* A moon goes round while the pointer is over something you can press. */
+.orbit-ring i {
+  position: absolute;
+  inset: -1px;
+  animation: circle 1.8s linear infinite paused;
+  opacity: 0;
+  transition: opacity 250ms;
+}
+
+.orbit-ring i::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--star);
+}
+
+@keyframes circle {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.orbit:is([data-mode="link"], [data-mode="open"]) {
+  --size: 1;
+}
+
+.orbit:is([data-mode="link"], [data-mode="open"]) .orbit-ring {
+  border-color: rgb(238 243 251 / 0.85);
+  background: rgb(169 204 242 / 0.1);
+}
+
+.orbit:is([data-mode="link"], [data-mode="open"]) .orbit-ring i {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+.orbit:is([data-mode="text"], [data-mode="away"]) {
+  opacity: 0;
+}
+
+.orbit[data-down="true"] {
+  --size: 0.45;
+}
+
+.orbit-label {
+  position: absolute;
+  left: 36px;
+  top: -0.85em;
+  padding: 0.1rem 0.7rem;
+  border-radius: 999px;
+  background: var(--star);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -8px 0;
+  transition:
+    opacity 200ms,
+    translate 300ms var(--ease);
+}
+
+.orbit[data-mode="open"] .orbit-label::before {
+  content: "Open";
+}
+
+.orbit[data-mode="drag"] .orbit-label::before {
+  content: "Drag";
+}
+
+.orbit:is([data-mode="open"], [data-mode="drag"]) .orbit-label {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media not ((hover: hover) and (pointer: fine)) {
+  .orbit {
+    display: none;
+  }
+}
+
+.burst {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.burst-ring,
+.burst-spark {
+  position: absolute;
+  opacity: 0;
+  border-radius: 50%;
+}
+
+.burst-ring {
+  inset: -34px;
+  width: 68px;
+  height: 68px;
+  border: 2px solid var(--ice);
+}
+
+.burst-spark {
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  background: var(--star);
+  box-shadow: 0 0 10px 1px rgb(110 160 255 / 0.9);
+}
+
 /* ---------- Hero ---------- */
 
 .hero-view {
-  cursor: grab;
+  cursor: var(--cur-open);
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
 
 .hero-view:active {
-  cursor: grabbing;
+  cursor: var(--cur-closed);
 }
 
 .hero-title {
@@ -755,6 +1033,18 @@ html[data-gallery="true"] .topbar {
   touch-action: none;
 }
 
+.work-view[data-cursor="open"] {
+  cursor: var(--cur-hand);
+}
+
+.work-view[data-cursor="drag"] {
+  cursor: var(--cur-open);
+}
+
+.work-view[data-cursor="dragging"] {
+  cursor: var(--cur-closed);
+}
+
 .work-view[data-gallery="true"] > .compass {
   opacity: 1;
 }
@@ -1092,7 +1382,7 @@ html[data-gallery="true"] .topbar {
 
 .letter-text select {
   appearance: none;
-  cursor: pointer;
+  cursor: var(--cur-hand);
   padding-right: 0.85em;
   background: no-repeat right 0.1em center / 0.5em
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23ffb884' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
@@ -1315,6 +1605,10 @@ html[data-gallery="true"] .topbar {
 /* ---------- Static layout: no WebGL, or reduced motion requested ---------- */
 
 html[data-scene="off"] {
+  .orbit {
+    display: none;
+  }
+
   .beat {
     display: none;
   }
