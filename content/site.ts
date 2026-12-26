@@ -15,6 +15,14 @@ export const siteCopy: SiteCopy = {
     statement:
       "We work at the letter they share. Scattered ideas come in from one side, and something solid leaves from the other.",
   },
+  /* One short line for each move between sections. */
+  beats: {
+    gather: "Every idea starts out scattered.",
+    connect: "Bring the pieces close enough, and they start to connect.",
+    enter: "Now come inside.",
+    origin: "Every one of them started right here.",
+    yours: "The next one could be yours.",
+  },
   services: { heading: "What we build" },
   work: {
     heading: "Now you're inside.",

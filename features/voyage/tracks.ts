@@ -29,7 +29,8 @@ export function read(track: Track, t: number) {
 export const NAME_MERGE = [0.06, 0.4] as const;
 export const SERVICE_STEPS = [0.09, 0.27, 0.44, 0.61, 0.76] as const;
 export const WORK_RANGE = [0.11, 0.79] as const;
-export const PROCESS_STEPS = [0.09, 0.25, 0.42, 0.59, 0.77] as const;
+/* The first step starts before its stage docks, so it scrolls in as Work leaves. */
+export const PROCESS_STEPS = [-0.14, 0.21, 0.4, 0.58, 0.77] as const;
 
 export function stepIndex(steps: readonly number[], p: number) {
   if (p < steps[0] || p >= steps[steps.length - 1]) return -1;

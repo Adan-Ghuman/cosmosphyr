@@ -34,7 +34,7 @@ const PROCESS = 4;
 const LANDING = 5;
 
 const DIVE: readonly [number, number] = [SERVICES + 0.83, WORK + 0.05];
-const EXIT: readonly [number, number] = [WORK + 0.83, WORK + 0.99];
+const EXIT: readonly [number, number] = [WORK + 0.815, WORK + 0.925];
 
 /** Placement is in fractions of the half-viewport, so it adapts to any screen. */
 type Placement = { x: Track; y: Track; scale: Track };
@@ -79,14 +79,13 @@ const MORPHS: readonly (readonly [number, number, number])[] = [
 ];
 
 const ALPHA: Track = [
-  [HERO, 0.95], [NAME + 0.3, 0.8], [SERVICES, 0.95], [DIVE[0], 0.9], [WORK + 0.03, 0.42],
-  [EXIT[0] - 0.05, 0.4], [EXIT[0] - 0.005, 0], [EXIT[0] + 0.005, 0], [EXIT[0] + 0.05, 0.95],
-  [b[1], 0.9], [b[2], 0.55], [b[3], 0.1], [b[3] + 0.1, 0],
+  [HERO, 0.95], [NAME + 0.3, 0.8], [SERVICES, 0.95], [DIVE[0], 0.9], [WORK + 0.03, 0.4],
+  [EXIT[0] - 0.05, 0.4], [EXIT[0] - 0.005, 0], [EXIT[0] + 0.005, 0], [EXIT[0] + 0.03, 1.15],
+  [b[1], 0.95], [b[2], 0.55], [b[3], 0.1], [b[3] + 0.1, 0],
 ];
-const INK: Track = [[DIVE[0], 0], [DIVE[0] + 0.1, 1], [EXIT[0] - 0.004, 1], [EXIT[0], 0]];
 const NEBULA: Track = [[HERO, 1], [NAME + 0.3, 0.6], [SERVICES, 0.75], [WORK, 0.7], [PROCESS, 0.45], [LANDING, 0.5]];
 const TILT: Track = [[HERO, 0.62], [NAME + 0.3, 0.3], [NAME + 0.8, 0.2], [s[0], 0.12], [s[4], 0.12], [WORK, 0]];
-const JITTER: Track = [[EXIT[0], 1.15], [b[0], 0.75], [b[0] + 0.1, 0.55], [b[1] + 0.02, 0]];
+const JITTER: Track = [[EXIT[0], 0.85], [PROCESS, 0.6], [b[1] - 0.1, 0.45], [b[1] + 0.02, 0]];
 const WIRE: Track = [[b[1] - 0.06, 0], [b[1] + 0.09, 1]];
 const SOLID: Track = [[b[2] - 0.05, 0], [b[2] + 0.12, 1]];
 const LIFE: Track = [[b[3] - 0.04, 0], [b[3] + 0.1, 1]];
@@ -163,7 +162,7 @@ export function createEngine({ canvas, images, reducedMotion }: EngineOptions): 
       uFrom: { value: 0 }, uTo: { value: 1 }, uMix: { value: 0 }, uBirth: { value: reducedMotion ? 1 : 0 },
       uYaw: { value: 0 }, uTilt: { value: 0 }, uScale: { value: 1 }, uJitter: { value: 0 },
       uMouse: { value: [9, 9] }, uPull: { value: 0 }, uAspect: { value: 1 },
-      uSize: { value: compact ? 2 : 2.1 }, uDpr: { value: 1 }, uAlpha: { value: 1 }, uInk: { value: 0 },
+      uSize: { value: compact ? 2 : 2.1 }, uDpr: { value: 1 }, uAlpha: { value: 1 },
       uHide: { value: 0 }, uSignal: { value: 0 }, uStream: { value: 0 }, uDepth: { value: 0 },
     },
   });
@@ -345,9 +344,11 @@ export function createEngine({ canvas, images, reducedMotion }: EngineOptions): 
     radius.value = scale;
     u.uScale.value = scale;
 
-    /* Daylight */
+    /* Inside the sphere */
     inside.value = t >= PROCESS ? 0 : smooth(DIVE[0], DIVE[0] + 0.06, t);
-    const leaving = clamp((t - EXIT[0]) / (EXIT[1] - EXIT[0]));
+    /* On tall screens the next words arrive lower down, so the opening takes longer. */
+    const gone = tall ? WORK + 0.97 : EXIT[1];
+    const leaving = clamp((t - EXIT[0]) / (gone - EXIT[0]));
     exit.value = t >= PROCESS ? 0 : Math.pow(leaving, 1.7) * (Math.hypot(aspect, 1) + 0.9);
     exitAt.value = [x / halfH, y / halfH];
 
@@ -368,7 +369,6 @@ export function createEngine({ canvas, images, reducedMotion }: EngineOptions): 
     u.uTilt.value = read(TILT, t) * (1 - held * 0.5) + 0.38 * weight(3);
     u.uJitter.value = t < EXIT[0] ? 0 : read(JITTER, t);
     u.uAlpha.value = read(ALPHA, t);
-    u.uInk.value = read(INK, t);
     u.uPull.value = eased[0] > 2 ? 0 : (0.3 + held * 0.25) * (1 - dive);
     u.uHide.value = t < EXIT[0] ? 0 : read(SOLID, t);
 
@@ -397,7 +397,8 @@ export function createEngine({ canvas, images, reducedMotion }: EngineOptions): 
         const p = panel.mesh.program.uniforms;
         const near = 1 - smooth(0.25, 0.75, Math.abs(i - heading / spacing));
         p.uAngle.value = angle;
-        p.uActive.value = near;
+        /* The lights go down as you leave, so the line over the wall stays readable. */
+        p.uActive.value = near * (1 - clamp((t - EXIT[0] + 0.015) / 0.035));
         p.uGrow.value = 0.94 + near * 0.06 - Math.min(0.05, Math.abs(turning) * 0.9);
         p.uLoaded.value = lerp(p.uLoaded.value, panel.ready ? 1 : 0, 0.06);
         p.uHover.value = lerp(p.uHover.value, hovered === i && !reducedMotion ? 1 : 0, 0.09);

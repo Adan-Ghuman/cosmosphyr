@@ -99,7 +99,7 @@ export function Work() {
               </div>
               <button
                 type="button"
-                className="button button-ink"
+                className="button"
                 aria-label={`${siteCopy.work.open}: ${project.title}`}
                 onClick={(event) => {
                   const box = event.currentTarget.getBoundingClientRect();

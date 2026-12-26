@@ -26,7 +26,7 @@ export function validateContactForm(values: ContactFormValues): ContactFormError
   if (!trimmedName) {
     errors.name = "Name is required.";
   } else if (trimmedName.length < 2) {
-    errors.name = "Name must be at least 2 characters.";
+    errors.name = "That name looks too short.";
   } else if (trimmedName.length > 80) {
     errors.name = "Name cannot exceed 80 characters.";
   }
@@ -35,7 +35,7 @@ export function validateContactForm(values: ContactFormValues): ContactFormError
   if (!trimmedEmail) {
     errors.email = "Email address is required.";
   } else if (!EMAIL_REGEX.test(trimmedEmail)) {
-    errors.email = "Please provide a valid email address.";
+    errors.email = "That email address looks incomplete.";
   }
 
   if (!values.projectType) {
@@ -48,7 +48,7 @@ export function validateContactForm(values: ContactFormValues): ContactFormError
   if (!trimmedMessage) {
     errors.message = "Message cannot be empty.";
   } else if (trimmedMessage.length < 10) {
-    errors.message = "Please describe your brief in at least 10 characters.";
+    errors.message = "Tell us a little more about the idea.";
   } else if (trimmedMessage.length > 2000) {
     errors.message = "Message cannot exceed 2000 characters.";
   }
@@ -120,6 +120,8 @@ export function useContactForm() {
 
   const handleBlur = useCallback(
     (field: keyof ContactFormValues) => {
+      // Leaving a blank blank is not a mistake. Blanks are only raised on submit.
+      if (values[field].trim() === "") return;
       setTouched((prev) => ({ ...prev, [field]: true }));
       const currentErrors = validateContactForm(values);
       if (currentErrors[field as keyof ContactFormErrors]) {

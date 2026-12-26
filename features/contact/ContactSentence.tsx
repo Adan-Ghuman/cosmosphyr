@@ -7,6 +7,16 @@ import { useContactForm } from "./useContactForm";
 
 type Field = Exclude<keyof ContactFormValues, "botField">;
 const ORDER: Field[] = ["name", "projectType", "message", "email"];
+const BLANKS: Record<Field, string> = {
+  name: "your name",
+  projectType: "what you need help with",
+  message: "the idea",
+  email: "your email",
+};
+
+/** ["a", "b", "c"] becomes "a, b and c". */
+const inWords = (items: string[]) =>
+  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 
 /** The contact form, written as a short letter with blanks to fill in. */
 export function ContactSentence() {
@@ -34,7 +44,7 @@ export function ContactSentence() {
     disabled: sending,
     required: true,
     "aria-invalid": Boolean(touched[name] && errors[name]),
-    "aria-describedby": touched[name] && errors[name] ? `${id}-${name}-error` : undefined,
+    "aria-describedby": touched[name] && errors[name] ? `${id}-help` : undefined,
     onBlur: () => handleBlur(name),
     onChange: (event: { target: { value: string } }) => handleChange(name, event.target.value),
   });
@@ -47,6 +57,18 @@ export function ContactSentence() {
   };
 
   const problems = ORDER.filter((name) => touched[name] && errors[name]);
+  const blank = problems.filter((name) => values[name].trim() === "");
+  const wrong = problems.filter((name) => values[name].trim() !== "");
+  const help =
+    status === "error"
+      ? statusMessage
+      : blank.length === ORDER.length
+        ? "Fill in the glowing blanks and it's ready to go."
+        : blank.length > 0
+          ? `Almost there. We still need ${inWords(blank.map((name) => BLANKS[name]))}.`
+          : wrong.length > 0
+            ? errors[wrong[0]]
+            : "";
 
   return (
     <form ref={formRef} className="letter" noValidate onSubmit={submit}>
@@ -88,14 +110,9 @@ export function ContactSentence() {
         <button type="submit" className="button button-dawn" disabled={sending} aria-busy={sending}>
           <span>{sending ? "Sending" : "Send it"}</span>
         </button>
-        <div className="letter-errors" aria-live="polite">
-          {status === "error" && <p>{statusMessage}</p>}
-          {problems.map((name) => (
-            <p key={name} id={`${id}-${name}-error`}>
-              {errors[name]}
-            </p>
-          ))}
-        </div>
+        <p id={`${id}-help`} className="letter-help" aria-live="polite" data-shown={Boolean(help)}>
+          {help}
+        </p>
       </div>
     </form>
   );

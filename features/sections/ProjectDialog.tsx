@@ -112,7 +112,7 @@ function ProjectDetails({ project, onClose }: { project: Project; onClose: () =>
 
       <footer className="project-actions">
         {project.demoUrl && !project.warningNotice && (
-          <a className="button button-ink" href={project.demoUrl} target="_blank" rel="noopener noreferrer">
+          <a className="button" href={project.demoUrl} target="_blank" rel="noopener noreferrer">
             <span>Open the live site</span>
           </a>
         )}

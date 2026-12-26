@@ -8,12 +8,12 @@ float vnoise(vec3 x){
 float fbm(vec3 p, int n){ float a=.5, s=0.; for(int i=0;i<6;i++){ if(i>=n) break; s+=a*vnoise(p); p=p*2.03+17.1; a*=.5; } return s; }
 `;
 
-/** Where daylight (the inside of the sphere) is visible on screen. */
-const daylight = /* glsl */ `
+/** Where the inside of the sphere is visible on screen. */
+const interior = /* glsl */ `
 uniform vec2 uRes; uniform float uTan; uniform vec3 uCenter; uniform float uRadius;
 uniform float uInside; uniform float uExit; uniform vec2 uExitAt;
 vec3 rayAt(vec2 frag){ vec2 p = (frag*2.-uRes)/uRes.y; return normalize(vec3(p*uTan,-1.)); }
-float dayMask(vec2 frag){
+float insideMask(vec2 frag){
   vec3 rd = rayAt(frag);
   float inside = 1.;
   if(uExit <= 0. && length(uCenter) > uRadius){
@@ -36,7 +36,7 @@ uniform float uTime; uniform float uYaw; uniform float uPitch; uniform float uNe
 uniform float uPlanet; uniform float uWire; uniform float uSolid; uniform float uLife; uniform float uPlanetYaw;
 uniform vec3 uSun; uniform float uSunPower; uniform float uLimb; uniform float uDim; uniform int uOctaves;
 out vec4 outColor;
-${noise}${daylight}
+${noise}${interior}
 
 vec3 rotY(vec3 v, float a){ float c=cos(a), s=sin(a); return vec3(c*v.x+s*v.z, v.y, -s*v.x+c*v.z); }
 vec3 rotX(vec3 v, float a){ float c=cos(a), s=sin(a); return vec3(v.x, c*v.y-s*v.z, s*v.y+c*v.z); }
@@ -65,16 +65,19 @@ float gridLine(float v, float count, float width){
   return 1.-smoothstep(width-.5,width+.7,d);
 }
 
+/* The inside of the sphere: a dark dome, lit only by its own grid and the work on it. */
 vec3 room(vec3 rd){
   vec3 d = rotY(rotX(rd,-uPitch),-uYaw);
-  vec3 col = mix(vec3(.945,.962,.976), vec3(.80,.875,.945), smoothstep(-.22,.12,d.y));
-  col = mix(col, vec3(.45,.64,.90), smoothstep(.05,.75,d.y));
-  col = mix(col, vec3(.72,.80,.88), smoothstep(-.25,-.8,d.y)*.7);
+  float level = exp(-d.y*d.y*9.);
+  vec3 col = mix(vec3(.004,.008,.022), vec3(.012,.036,.108), level);
+  float haze = fbm(vec3(d.xz*1.8,d.y*3.+uTime*.03),4);
+  col += vec3(.04,.12,.38)*smoothstep(.40,.85,haze)*(.18+.4*level);
   float lon = atan(d.x,-d.z)/6.2831853, lat = asin(clamp(d.y,-1.,1.))/3.14159265;
+  float poles = 1.-smoothstep(.3,.46,abs(lat));
   float lines = max(gridLine(lon,48.,.5), gridLine(lat,24.,.5));
-  col = mix(col, vec3(.18,.38,.78), lines*.17*(1.-smoothstep(.35,.48,abs(lat))));
-  float cloudy = fbm(vec3(d.xz*1.6/(abs(d.y)+.35),uTime*.02),4);
-  col = mix(col, vec3(1.), smoothstep(.45,.8,cloudy)*.42*smoothstep(-.1,.3,d.y));
+  float sweep = pow(.5+.5*sin(lon*18.85+lat*9.-uTime*.55),8.);
+  col += vec3(.30,.54,1.)*lines*poles*(.13+.34*sweep);
+  col += vec3(.78,.87,1.)*stars(d,46.,.035)*.55;
   return col;
 }
 
@@ -129,9 +132,9 @@ vec4 planet(vec3 rd, out float miss){
 
 void main(){
   vec3 rd = rayAt(gl_FragCoord.xy);
-  float day = dayMask(gl_FragCoord.xy);
+  float within = insideMask(gl_FragCoord.xy);
   vec3 col = vec3(0.);
-  if(day < 1.){
+  if(within < 1.){
     col = space(rd);
     if(uPlanet > 0.){
       float miss; vec4 p = planet(rd,miss);
@@ -150,7 +153,7 @@ void main(){
       col += (warm*pow(s,22.)*mix(.08,.34,clear)+vec3(.75,.86,1.)*exp(-abs(q.y)*150.)*exp(-abs(q.x)*2.6)*.75*facingSun)*uSunPower;
     }
   }
-  if(day > 0.) col = mix(col,room(rd),day);
+  if(within > 0.) col = mix(col,room(rd),within);
   float edge = 0.;
   if(uInside > 0. && uExit <= 0. && length(uCenter) > uRadius){
     float along = dot(rd,uCenter); float miss = length(uCenter-rd*along);
@@ -170,7 +173,7 @@ uniform float uTime; uniform int uFrom; uniform int uTo; uniform float uMix; uni
 uniform float uYaw; uniform float uTilt; uniform float uScale; uniform vec3 uCenter; uniform float uJitter;
 uniform vec2 uMouse; uniform float uPull; uniform float uAspect; uniform float uSize; uniform float uDpr;
 uniform float uExit; uniform vec2 uExitAt;
-uniform float uAlpha; uniform float uInk; uniform float uHide; uniform float uSignal; uniform float uStream; uniform float uDepth;
+uniform float uAlpha; uniform float uHide; uniform float uSignal; uniform float uStream; uniform float uDepth;
 out vec4 vColor;
 
 vec3 shape(int i){ return i==0?s0:i==1?s1:i==2?s2:i==3?s3:i==4?s4:s5; }
@@ -215,7 +218,6 @@ void main(){
   float pulse = pow(.5+.5*sin(p.x*3.2-uTime*2.6+rnd.w*.5),10.)*uSignal;
   vec3 ice = vec3(.66,.80,.98), silver = vec3(.93,.96,1.), cobalt = vec3(.20,.42,.98);
   vec3 col = mix(mix(cobalt,ice,smoothstep(0.,.42,rnd.y)),silver,smoothstep(.55,1.,rnd.y));
-  col = mix(col, vec3(.12,.26,.62), uInk);
   col += pulse*vec3(.6,.75,1.)*1.6;
   float nearFade = smoothstep(.25,1.4,depth);
   float alpha = uAlpha*hidden*tw*(.42+big*.6+pulse*.5)*nearFade*smoothstep(0.,.15,uBirth);
@@ -223,7 +225,7 @@ void main(){
   alpha *= mix(1., .3+.95*smoothstep(-.9,.9,p.z), uDepth);
   /* While leaving the sphere, only what is seen through the opening exists. */
   if(uExit > 0.) alpha *= 1.-smoothstep(uExit*.94,uExit,length(ndc*vec2(uAspect,1.)-uExitAt));
-  vColor = vec4(col*alpha, alpha*uInk);
+  vColor = vec4(col*alpha, 0.);
 }`;
 
 export const particleFragment = /* glsl */ `#version 300 es
@@ -240,9 +242,12 @@ precision highp float;
 in vec2 position; uniform mat4 projectionMatrix;
 uniform vec2 uSpan; uniform float uAngle; uniform float uPitch; uniform float uGrow;
 out vec2 vUv;
+/* The mesh is larger than the picture, to leave room for the light it throws. */
+const float MARGIN = 1.7;
 void main(){
-  vUv = position*.5+.5;
-  float lon = uAngle+position.x*uSpan.x*.5*uGrow, lat = position.y*uSpan.y*.5*uGrow;
+  vec2 p = position*MARGIN;
+  vUv = p*.5+.5;
+  float lon = uAngle+p.x*uSpan.x*.5*uGrow, lat = p.y*uSpan.y*.5*uGrow;
   vec3 d = vec3(sin(lon)*cos(lat),sin(lat),-cos(lon)*cos(lat));
   float c=cos(uPitch), s=sin(uPitch);
   d = vec3(d.x,c*d.y-s*d.z,s*d.y+c*d.z);
@@ -254,7 +259,7 @@ precision highp float;
 in vec2 vUv; uniform sampler2D tMap; uniform float uLoaded; uniform float uActive; uniform float uHover;
 uniform vec2 uPointer; uniform vec2 uSpan; uniform float uTime;
 out vec4 outColor;
-${daylight}
+${interior}
 void main(){
   float aspect = uSpan.x/uSpan.y;
   vec2 q = abs((vUv-.5)*vec2(aspect,1.))-vec2(aspect,1.)*.5+.035;
@@ -265,10 +270,15 @@ void main(){
   float r = length(away);
   float ripple = sin(r*26.-uTime*5.)*exp(-r*6.)*uHover*.006;
   vec2 uv = (vUv-.5)*(1.-.035*uHover)+.5+normalize(away+1e-4)*ripple;
-  vec3 col = mix(vec3(.10,.19,.36),texture(tMap,uv).rgb,uLoaded);
-  col = mix(mix(col,vec3(.66,.77,.90),.42),col,uActive);
-  float rim = smoothstep(-.012,-.002,sd);
-  col = mix(col,vec3(.95,.98,1.),rim*(.35+.4*uActive));
-  float a = shape*dayMask(gl_FragCoord.xy);
-  outColor = vec4(col*a,a);
+  vec3 col = mix(vec3(.02,.05,.13),texture(tMap,uv).rgb,uLoaded);
+  col = mix(mix(col,vec3(.012,.026,.07),.62),col,uActive);
+  float rim = smoothstep(-.010,-.002,sd);
+  col = mix(col,vec3(.55,.74,1.),rim*(.22+.38*uActive));
+  /* Each picture lights the wall around it with its own colours. */
+  vec2 near = clamp(vUv,.04,.96);
+  vec3 light = textureLod(tMap,near,6.).rgb*.5+textureLod(tMap,near,7.).rgb*.5;
+  float fall = pow(1.-smoothstep(0.,.34,sd),2.4);
+  vec3 glow = light*fall*uLoaded*(.10+.62*uActive+.2*uHover);
+  float seen = insideMask(gl_FragCoord.xy);
+  outColor = vec4((col*shape+glow*(1.-shape))*seen,shape*seen);
 }`;

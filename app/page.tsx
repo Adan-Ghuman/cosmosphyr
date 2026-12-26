@@ -1,4 +1,5 @@
 import { Navigation } from "@/features/navigation/Navigation";
+import { Beats } from "@/features/sections/Beats";
 import { Hero } from "@/features/sections/Hero";
 import { Landing } from "@/features/sections/Landing";
 import { Name } from "@/features/sections/Name";
@@ -20,6 +21,7 @@ export default function Home() {
         <Process />
         <Landing />
       </main>
+      <Beats />
     </>
   );
 }
