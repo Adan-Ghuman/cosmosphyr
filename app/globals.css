@@ -1340,6 +1340,7 @@ html[data-gallery="true"] .topbar {
 }
 
 .letter-text {
+  position: relative;
   font-size: clamp(1.5rem, 3.5vw, 3.1rem);
   font-weight: 500;
   line-height: 1.55;
@@ -1416,6 +1417,58 @@ html[data-gallery="true"] .topbar {
   30% {
     background-color: rgb(255 184 132 / 0.42);
   }
+}
+
+/* Says whose details go in the blank. Gone again in a moment. */
+.blank-hint {
+  position: absolute;
+  z-index: 1;
+  width: max-content;
+  max-width: 100%;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.6rem;
+  background: var(--star);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 0.4rem;
+  transition:
+    opacity 200ms,
+    visibility 200ms,
+    translate 350ms var(--ease);
+}
+
+.blank-hint[data-side="below"] {
+  translate: 0 -0.4rem;
+}
+
+.blank-hint::before {
+  content: "";
+  position: absolute;
+  left: 1.25rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: inherit;
+  rotate: 45deg;
+}
+
+.blank-hint[data-side="above"]::before {
+  bottom: -0.25rem;
+}
+
+.blank-hint[data-side="below"]::before {
+  top: -0.25rem;
+}
+
+.blank-hint[data-shown="true"] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
 }
 
 .letter-foot {

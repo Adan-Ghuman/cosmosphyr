@@ -115,8 +115,17 @@ export async function POST(req: Request) {
     const toEmail = process.env.CONTACT_TO_EMAIL || "adanghuman23@gmail.com";
     const fromEmail = process.env.CONTACT_FROM_EMAIL || "contact@cosmosphyr.tech";
 
-    // Graceful fallback during local development or pending configuration
     if (!apiKey || !toEmail) {
+      // Never tell a real visitor their message was sent when it can't be.
+      if (process.env.NODE_ENV === "production") {
+        console.error("[Cosmosphyr Contact API] RESEND_API_KEY is missing, so messages cannot be sent.");
+        return NextResponse.json(
+          { success: false, error: "Your message didn't go through. Please try again in a moment." },
+          { status: 503 }
+        );
+      }
+
+      // Local development works without a key
       console.warn(
         "[Cosmosphyr Contact API] Missing RESEND_API_KEY or CONTACT_TO_EMAIL in environment. Logging submission in development mode:",
         { name: trimmedName, email: trimmedEmail, projectType: selectedCategory, messageLength: trimmedMessage.length }
